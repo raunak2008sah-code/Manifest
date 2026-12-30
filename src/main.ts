@@ -12,13 +12,14 @@ import {
   Layout,
   create,
   assignMedia,
+  isPhoto,
   clamp,
   decode,
   type Item,
   type Kind,
   type Media,
 } from './model'
-import { Piece, inks } from './piece'
+import { Piece } from './piece'
 import { Gesture } from './gesture'
 import { Repository } from './repository'
 import { tools, buildTools, positionTools, type Mode, type Action } from './toolbar'
@@ -89,7 +90,7 @@ function createPiece(type: Kind, upload?: Media, paste?: Pick<Clip, 'text' | 'ru
   }
   layout.start(item, repo.all().length)
   const p = mount(item)
-  if (paste && type === 'note') p.fitNote()
+  if (paste && type === 'note') p.fitWriting()
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     p.el.classList.add('arrive')
     p.face.addEventListener('animationend', () => p.el.classList.remove('arrive'), { once: true })
@@ -228,7 +229,7 @@ function select(p?: Piece) {
   showTools(p)
 }
 function showTools(p: Piece) {
-  if (p !== selected || (editing && p.item.type !== 'note') || gesture?.moving) return
+  if (p !== selected || (editing && isPhoto(p.item)) || gesture?.moving) return
   buildTools(
     p,
     mode,
@@ -239,7 +240,7 @@ function showTools(p: Piece) {
     () => {
       if (selected !== p) return
       p.render()
-      p.fitNote()
+      p.fitWriting()
       positionTools(p)
       repo.save(p, 90)
     },
@@ -266,15 +267,12 @@ function edit(p: Piece, fresh = false) {
       if (!tools.hidden) positionTools(p)
     },
     (event) => {
-      if (
-        p.item.type === 'note' &&
-        (usingTools || tools.contains(event.relatedTarget as Node | null))
-      )
+      if (!isPhoto(p.item) && (usingTools || tools.contains(event.relatedTarget as Node | null)))
         return
       finishEdit()
     },
   )
-  if (p.item.type === 'note') showTools(p)
+  if (!isPhoto(p.item)) showTools(p)
 }
 function finishEdit(cancel = false) {
   if (!editing) return
@@ -283,9 +281,9 @@ function finishEdit(cancel = false) {
   if (cancel) {
     p.item.text = original.text
     p.item.height = original.height
-    if (p.item.type === 'note') {
-      const { runs, noteStyle, align, fontSize, angle } = original
-      Object.assign(p.item, { runs, noteStyle, align, fontSize, angle })
+    if (!isPhoto(p.item)) {
+      const { runs, noteStyle, textStyle, align, fontSize, angle } = original
+      Object.assign(p.item, { runs, noteStyle, textStyle, align, fontSize, angle })
     }
   }
   p.endEdit()
@@ -361,24 +359,6 @@ function command(p: Piece, action: Action) {
       showTools(p)
       tools.querySelector('input')?.focus({ preventScroll: true })
       return
-    case 'larger':
-    case 'smaller':
-      i.fontSize = clamp(
-        i.fontSize + (action === 'larger' ? 2 : -2),
-        14,
-        i.type === 'text' ? 86 : 48,
-      )
-      break
-    case 'color':
-      i.color = (i.color + 1) % inks.length
-      tools.querySelector<HTMLElement>('[data-action=color]')!.style.color = inks[i.color]
-      break
-    case 'text':
-      i.font = i.font === 'serif' ? 'sans' : i.font === 'sans' ? 'script' : 'serif'
-      break
-    case 'align':
-      i.align = i.align === 'left' ? 'center' : i.align === 'center' ? 'right' : 'left'
-      break
     case 'level':
       i.angle = 0
       break

@@ -1,4 +1,4 @@
-import type { NoteStyle } from './notes'
+import type { NoteStyle, TextStyle } from './notes'
 import type { TextRun } from './clipboard'
 
 export type Kind = 'photo' | 'polaroid' | 'note' | 'text'
@@ -23,6 +23,7 @@ export type Item = {
   panY: number
   text: string
   noteStyle?: NoteStyle
+  textStyle?: TextStyle
   runs?: TextRun[]
   fontSize: number
   font: 'script' | 'serif' | 'sans'

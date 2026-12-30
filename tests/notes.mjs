@@ -10,6 +10,8 @@ import {
   papers,
   readable,
   sizePastedNote,
+  textStyle,
+  textInks,
 } from '../src/notes.ts'
 
 test('old notes keep the original design and overrides are validated per item', () => {
@@ -28,8 +30,27 @@ test('old notes keep the original design and overrides are validated per item', 
     defaults,
   )
   assert.equal(noteStyle({ lineHeight: 100 }).lineHeight, 2)
-  assert.equal(Object.keys(faces).length, 9)
+  assert.equal(Object.keys(faces).length, 11)
   assert.equal(papers.length, 9)
+})
+test('standalone writing retains old fonts and inks and saves exact colors on transparent surfaces', () => {
+  const item = create('text', 1)
+  assert.equal(textStyle(item).family, 'EB Garamond')
+  assert.equal(textStyle(item).ink, '#fff4d9')
+  assert.equal(textStyle({ font: 'script', color: 2 }).family, 'Caveat')
+  assert.equal(textStyle({ font: 'sans', color: 1 }).ink, '#ffce93')
+  assert.equal(new Set(textInks).size, textInks.length)
+  for (const family of Object.keys(faces)) {
+    const style = textStyle(item, { family, ink: '#1122AB', bold: true })
+    assert.equal(style.family, family)
+    assert.equal(style.ink, '#1122ab')
+    assert.equal(style.bold, true)
+    assert.equal('paper' in style, false)
+  }
+  assert.deepEqual(
+    textStyle(item, { family: 'constructor', ink: 'none', lineHeight: NaN }),
+    textStyle(item),
+  )
 })
 test('all palette pairs and arbitrary gray backgrounds get readable, stable ink', () => {
   const grays = Array.from(

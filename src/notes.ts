@@ -22,17 +22,19 @@ export const faces = {
   Lato: 'Lato, sans-serif',
   Georgia: 'Georgia, "EB Garamond", serif',
   Merriweather: 'Merriweather, Georgia, serif',
+  'EB Garamond': '"EB Garamond", Georgia, serif',
+  'DM Sans': '"DM Sans", sans-serif',
   Monospace: 'ui-monospace, Consolas, "Liberation Mono", monospace',
 }
 export type Family = keyof typeof faces
-export type NoteStyle = {
-  paper: string
+export type TextStyle = {
   ink: string
   family: Family
   bold: boolean
   italic: boolean
   lineHeight: number
 }
+export type NoteStyle = TextStyle & { paper: string }
 export const defaults: NoteStyle = {
   paper: papers[0][1],
   ink: '#342f26',
@@ -107,29 +109,58 @@ export function inkPalette(paper: string) {
   return inks.map((c) => readable(c, paper))
 }
 
-// Notes written before formatting existed keep their paper and handwriting.
-export function noteStyle(value?: Partial<NoteStyle>): NoteStyle {
-  const paper = hex(value?.paper) ? value.paper.toLowerCase() : defaults.paper
-  const ink = hex(value?.ink) ? value.ink.toLowerCase() : defaults.ink
+function typography(value: Partial<TextStyle> | undefined, fallback: TextStyle): TextStyle {
   return {
-    paper,
-    ink: readable(ink, paper),
-    family: value?.family && Object.hasOwn(faces, value.family) ? value.family : 'Caveat',
+    ink: hex(value?.ink) ? value.ink.toLowerCase() : fallback.ink,
+    family: value?.family && Object.hasOwn(faces, value.family) ? value.family : fallback.family,
     bold: value?.bold === true,
     italic: value?.italic === true,
     lineHeight:
       typeof value?.lineHeight === 'number' && Number.isFinite(value.lineHeight)
         ? clamp(value.lineHeight, 1.1, 2)
-        : defaults.lineHeight,
+        : fallback.lineHeight,
   }
 }
 
-export function styleNote(i: Item, face: HTMLElement, copy: HTMLElement) {
-  const style = i.noteStyle!
-  face.style.setProperty('--paper', style.paper)
+export function noteStyle(value?: Partial<NoteStyle>): NoteStyle {
+  const paper = hex(value?.paper) ? value.paper.toLowerCase() : defaults.paper
+  const style = typography(value, defaults)
+  return { ...style, paper, ink: readable(style.ink, paper) }
+}
+
+// Older standalone writing used only a font key and an index into four inks.
+const oldInks = ['#fff4d9', '#ffce93', '#d2e5dd', '#ffffff']
+const oldFonts = { script: 'Caveat', serif: 'EB Garamond', sans: 'DM Sans' } as const
+export const textInks = [
+  ...oldInks,
+  // The original ivory and white take the place of the two near-identical note colors.
+  ...inkPalette('#000000').slice(2),
+  ...inkPalette('#ffffff'),
+]
+export function textStyle(
+  i: Pick<Item, 'font' | 'color' | 'textStyle'>,
+  value: Partial<TextStyle> | undefined = i.textStyle,
+): TextStyle {
+  // Without a fixed paper color the underlying surface may be fabric or a photo.
+  return typography(value, {
+    family: Object.hasOwn(oldFonts, i.font) ? oldFonts[i.font] : 'EB Garamond',
+    ink: Number.isInteger(i.color) ? (oldInks[i.color] ?? oldInks[0]) : oldInks[0],
+    bold: false,
+    italic: false,
+    lineHeight: 1.14,
+  })
+}
+
+export function styleWriting(i: Item, face: HTMLElement, copy: HTMLElement) {
+  const note = i.type === 'note'
+  const style = note ? i.noteStyle! : i.textStyle!
+  if (note) face.style.setProperty('--paper', i.noteStyle!.paper)
+  else
+    copy.style.textShadow =
+      contrast(style.ink, '#254739') < 3 ? '0 0 1px #ffffe8, 0 0 2px #fff9, 0 1px 4px #fff5' : ''
   face.style.color = style.ink
   copy.style.fontFamily = faces[style.family]
-  copy.style.fontWeight = style.bold ? '700' : style.family === 'Caveat' ? '500' : '400'
+  copy.style.fontWeight = style.bold ? '700' : note && style.family === 'Caveat' ? '500' : '400'
   copy.style.fontStyle = style.italic ? 'italic' : 'normal'
   copy.style.lineHeight = String(style.lineHeight)
 }

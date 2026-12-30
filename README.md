@@ -11,7 +11,8 @@ The website and the downloaded file have separate boards. Return to the same add
 - Press the small brass power button in the upper right. Use the plus on the left to add a **Photo**, **Polaroid**, **Note**, or **Text**.
 - Paste directly with **Ctrl+V** or **Cmd+V**. The first paste turns on the light. On touchscreens, hold an empty spot on the fabric and tap **Paste**. Your browser may ask for clipboard access. Inside an editor, paste inserts text at the cursor.
 - Pasted text becomes a note. Line breaks, indentation and basic bold, italic and underline marks are preserved when the clipboard supplies them. Double-click to edit or scroll long notes in their editor.
-- Select a note to choose its paper, ink, typeface, size, emphasis, alignment and line spacing. Pick a swatch, enter a hex code or choose the multicolored custom option. The board adjusts low-contrast ink for readability. The original handwriting is Caveat. Georgia uses the system font with a local serif fallback.
+- Select **Text** or a **Note** to choose a font, size, ink, bold, italic, alignment and line spacing. Tap the underlined **A** to choose a swatch, enter a hex code or open the multicolored picker. Each piece remembers its own settings.
+- Text has a transparent background and keeps the exact ink you choose. Notes also have a paper color control and adjust low-contrast ink for readability. The original handwriting is Caveat. Georgia uses the system font with a local serif fallback.
 - Pasted image data becomes a photograph. If a caption arrives with the image, it appears in the full-size preview. Double-click a photograph or select the eye icon to preview. Click an oversized image to view it at actual size. The board keeps the original image bytes provided by the browser and only uses temporary thumbnails for large photos.
 - Select a piece to bring it forward. Drag it into place. Drag the circular handle to rotate, or the diagonal handle to resize. The level icon straightens it.
 - Double-click or double-tap to edit writing. On an instant photo you can also select the caption area. Click away to finish, or press Escape to cancel.
@@ -58,6 +59,7 @@ npm run test:browser
 npm run test:checks
 npm run test:paste
 npm run test:notes
+npm run test:text
 ```
 
 The first command tests storage, motion, clipboard parsing, sizing and ink contrast. The remaining commands run Chrome in disposable profiles. By default they use the local site. Set `BOARD_URL` to test another address or the absolute file URL of a self-contained build. Tests cover editing, image operations, restart, deletion, keyboard and emulated touch, 125 items, cross-tab updates and reduced motion. Clipboard tests dispatch browser paste events with controlled image and text payloads and simulate mobile clipboard permissions. Note tests check the palettes, fonts, alignment, spacing, formatting and saved appearance.

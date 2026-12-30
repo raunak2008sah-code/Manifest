@@ -7,6 +7,8 @@ import {
   inkPalette,
   noteStyle,
   papers,
+  textInks,
+  textStyle,
   type Family,
   type NoteStyle,
 } from './notes'
@@ -53,13 +55,16 @@ export function placePalette(bar: HTMLElement) {
   popup.style.top = clamp(top, 6, height - h - 6) - y + 'px'
 }
 
-export function noteTools(
+export function writingTools(
   bar: HTMLElement,
   p: Piece,
   action: (a: Action) => void,
   format: () => void,
 ) {
   const i = p.item
+  const text = i.type === 'text'
+  const maxSize = text ? 86 : 48
+  const style = () => (text ? i.textStyle! : i.noteStyle!)
   const writing = p.el.classList.contains('writing')
   const top = document.createElement('div')
   const row = document.createElement('div')
@@ -105,14 +110,14 @@ export function noteTools(
   stepper.className = 'size-steps'
   top.append(stepper)
   const setSize = (value: number) => {
-    i.fontSize = clamp(Math.round(value || i.fontSize), 14, 48)
+    i.fontSize = clamp(Math.round(value || i.fontSize), 14, maxSize)
     apply({})
   }
   const minus = button(stepper, 'smaller', 'Smaller type', '−', () => setSize(i.fontSize - 2))
   const size = document.createElement('input')
   size.type = 'number'
   size.min = '14'
-  size.max = '48'
+  size.max = String(maxSize)
   size.inputMode = 'numeric'
   size.title = 'Font size'
   size.setAttribute('aria-label', 'Font size')
@@ -125,17 +130,19 @@ export function noteTools(
   const plus = button(stepper, 'larger', 'Larger type', '+', () => setSize(i.fontSize + 2))
   const primary = writing ? 'done' : 'edit'
   button(top, primary, writing ? 'Done' : 'Edit writing', icon(primary), () => action(primary))
-  const paper = button(row, 'paper', 'Paper color', '<span class="paper-dot"></span>', () =>
-    open('paper', paper),
-  )
+  const paper = text
+    ? null
+    : button(row, 'paper', 'Paper color', '<span class="paper-dot"></span>', () =>
+        open('paper', paper!),
+      )
   const ink = button(row, 'ink', 'Text color', '<span class="ink-letter">A</span>', () =>
     open('ink', ink),
   )
   const bold = button(row, 'bold', 'Bold', '<strong>B</strong>', () =>
-    apply({ bold: !i.noteStyle!.bold }),
+    apply({ bold: !style().bold }),
   )
   const italic = button(row, 'italic', 'Italic', '<em>I</em>', () =>
-    apply({ italic: !i.noteStyle!.italic }),
+    apply({ italic: !style().italic }),
   )
   const align = button(row, 'align', 'Change alignment', '', () => {
     i.align = i.align === 'left' ? 'center' : i.align === 'center' ? 'right' : 'left'
@@ -143,7 +150,7 @@ export function noteTools(
   })
   const spacing = select(row, 'Line spacing', 'spacing', icon('spacing'))
   for (const [name, value] of [
-    ['Compact', '1.17'],
+    ['Compact', text ? '1.14' : '1.17'],
     ['Regular', '1.35'],
     ['Relaxed', '1.55'],
     ['Wide', '1.8'],
@@ -155,11 +162,11 @@ export function noteTools(
   else button(row, 'cancel', 'Cancel writing', icon('cancel'), () => action('cancel'))
 
   function sync() {
-    const s = i.noteStyle!
+    const s = style()
     family.value = s.family
     size.value = String(i.fontSize)
     minus.disabled = i.fontSize <= 14
-    plus.disabled = i.fontSize >= 48
+    plus.disabled = i.fontSize >= maxSize
     spacing.value = String(s.lineHeight)
     bold.setAttribute('aria-pressed', String(s.bold))
     italic.setAttribute('aria-pressed', String(s.italic))
@@ -167,20 +174,24 @@ export function noteTools(
       i.align === 'right' ? 'alignRight' : i.align === 'center' ? 'alignCenter' : 'align',
     )
     align.title = 'Align text · ' + i.align
-    paper.style.setProperty('--sample', s.paper)
+    if (paper) {
+      const color = i.noteStyle!.paper
+      paper.style.setProperty('--sample', color)
+      paper.title = 'Paper color · ' + color.toUpperCase()
+    }
     ink.style.setProperty('--sample', s.ink)
-    paper.title = 'Paper color · ' + s.paper.toUpperCase()
     ink.title = 'Text color · ' + s.ink.toUpperCase()
   }
   function apply(change: Partial<NoteStyle>) {
-    i.noteStyle = noteStyle({ ...i.noteStyle, ...change })
+    if (text) i.textStyle = textStyle(i, { ...i.textStyle, ...change })
+    else i.noteStyle = noteStyle({ ...i.noteStyle, ...change })
     sync()
     format()
   }
-  for (const b of [paper, ink]) b.setAttribute('aria-expanded', 'false')
+  for (const b of [paper, ink]) b?.setAttribute('aria-expanded', 'false')
   for (const container of [top, row])
     container.addEventListener('click', (e) => {
-      if (!ink.contains(e.target as Node) && !paper.contains(e.target as Node)) dismissPalette(bar)
+      if (!ink.contains(e.target as Node) && !paper?.contains(e.target as Node)) dismissPalette(bar)
     })
   sync()
   function open(key: ColorKey, opener: HTMLButtonElement) {
@@ -219,7 +230,9 @@ export function noteTools(
     group.className = 'swatches'
     popup.append(head, group)
     const colors =
-      key === 'paper' ? papers : inkPalette(i.noteStyle!.paper).map((c) => [c.toUpperCase(), c])
+      key === 'paper'
+        ? papers
+        : (text ? textInks : inkPalette(i.noteStyle!.paper)).map((c) => [c.toUpperCase(), c])
     const swatches = colors.map(([name, value]) => {
       const b = button(group, 'swatch', name, '', () => choose(value))
       b.style.setProperty('--sample', value)
@@ -235,14 +248,15 @@ export function noteTools(
     picker.oninput = () => choose(picker.value, false)
     picker.onchange = () => choose(picker.value)
     custom.append(picker)
-    group.append(custom)
+    if (text) head.append(custom)
+    else group.append(custom)
     const hint = document.createElement('div')
     hint.className = 'contrast-hint'
     hint.setAttribute('role', 'status')
     popup.append(hint)
     bar.append(popup)
     function mark(updatePicker = true) {
-      const current = i.noteStyle![key]
+      const current = key === 'paper' ? i.noteStyle!.paper : style().ink
       if (updatePicker) picker.value = current
       code.value = current.toUpperCase()
       let match = false
@@ -256,14 +270,14 @@ export function noteTools(
       placePalette(bar)
     }
     function choose(value: string, settled = true) {
-      const requested = key === 'paper' ? i.noteStyle!.ink : value.toLowerCase()
+      const requested = key === 'paper' ? style().ink : value.toLowerCase()
       const change: Partial<NoteStyle> = { [key]: value }
       if (key === 'paper' && contrast(requested, value) < 4.5) {
         const index = inkPalette(i.noteStyle!.paper).indexOf(requested)
         if (index >= 0) change.ink = inkPalette(value)[index]
       }
       apply(change)
-      hint.textContent = requested !== i.noteStyle!.ink ? 'Ink adjusted for readability.' : ''
+      hint.textContent = requested !== style().ink ? 'Ink adjusted for readability.' : ''
       mark(settled)
     }
     mark()

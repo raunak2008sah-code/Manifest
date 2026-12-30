@@ -22,10 +22,7 @@ const symbols = {
   level: '<rect x="4" y="6" width="16" height="12" rx="1.4"/><path d="M2 21h20"/>',
   done: '<path d="m4 12 5 5L20 6"/>',
   cancel: '<path d="m6 6 12 12M6 18 18 6"/>',
-  smaller: '<path d="M2 18 7 6l5 12M4 14h6M15 12h6"/>',
-  larger: '<path d="M2 19 8 5l6 14M4 15h8M16 12h6m-3-3v6"/>',
   align: '<path d="M3 5h18M3 10h12M3 15h18M3 20h10"/>',
-  color: '<circle cx="12" cy="12" r="7" fill="currentColor"/>',
 }
 export type Icon = keyof typeof symbols
 export const icon = (name: Icon) =>

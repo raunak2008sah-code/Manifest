@@ -1,7 +1,7 @@
 import { icon, type Icon } from './icons'
 import { clamp, rad, isPhoto } from './model'
-import { inks, type Piece } from './piece'
-import { noteTools, placePalette } from './note-tools'
+import type { Piece } from './piece'
+import { writingTools, placePalette } from './note-tools'
 
 const labels = {
   preview: 'Preview image',
@@ -9,11 +9,6 @@ const labels = {
   crop: 'Crop and reposition',
   edit: 'Edit writing',
   delete: 'Remove',
-  larger: 'Larger type',
-  smaller: 'Smaller type',
-  color: 'Change ink color',
-  text: 'Change typeface',
-  align: 'Change alignment',
   level: 'Straighten',
   cancel: 'Cancel',
   done: 'Done',
@@ -32,7 +27,7 @@ export function buildTools(
 ) {
   tools.replaceChildren()
   const i = p.item
-  tools.classList.toggle('note-tools', i.type === 'note' && mode === 'normal')
+  tools.classList.toggle('note-tools', !isPhoto(i) && mode === 'normal')
   function add(a: Action) {
     const button = document.createElement('button')
     button.dataset.action = a
@@ -40,7 +35,6 @@ export function buildTools(
     button.title = name
     button.setAttribute('aria-label', name)
     button.innerHTML = a === 'confirm' ? 'Remove' : icon(a as Icon)
-    if (a === 'color') button.style.color = inks[i.color]
     button.onclick = () => action(a)
     tools.append(button)
   }
@@ -66,23 +60,13 @@ export function buildTools(
     }
     tools.append(label, slider)
     add('done')
-  } else if (i.type === 'note') {
-    noteTools(tools, p, action, format)
+  } else if (!isPhoto(i)) {
+    writingTools(tools, p, action, format)
   } else {
     if (i.type !== 'photo') add('edit')
-    if (isPhoto(i)) {
-      add('preview')
-      add('replace')
-      add('crop')
-    } else {
-      add('smaller')
-      add('larger')
-      if (i.type === 'text') {
-        add('text')
-        add('color')
-      }
-      add('align')
-    }
+    add('preview')
+    add('replace')
+    add('crop')
     add('level')
     add('delete')
   }

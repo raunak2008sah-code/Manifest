@@ -2,16 +2,9 @@ import { icon } from './icons'
 import { isPhoto, clamp, type Item, type Layout } from './model'
 import type { Motion } from './physics'
 import { adjustRuns } from './clipboard'
-import { displayText, noteStyle, styleNote } from './notes'
+import { displayText, faces, noteStyle, styleWriting, textStyle } from './notes'
 import { PhotoSource } from './preview'
 import './piece.css'
-
-export const inks = ['#fff4d9', '#ffce93', '#d2e5dd', '#ffffff']
-const typefaces = {
-  script: 'Caveat, cursive',
-  serif: '"EB Garamond",Georgia,serif',
-  sans: '"DM Sans",sans-serif',
-}
 
 export class Piece {
   readonly el = document.createElement('article')
@@ -41,6 +34,10 @@ export class Piece {
             run.end <= i.text.length &&
             run.end > run.start,
         )
+    } else if (i.type === 'text') {
+      i.textStyle = textStyle(i)
+      i.fontSize = Number.isFinite(i.fontSize) ? clamp(i.fontSize, 14, 86) : 38
+      if (!['left', 'center', 'right'].includes(i.align)) i.align = 'center'
     }
     this.item = i
     this.layout = layout
@@ -126,11 +123,10 @@ export class Piece {
       this.captionScale = Math.min(1, 22 / Math.max(12, Array.from(i.text).length))
       style.setProperty('--caption', clamp(w * 0.105 * this.captionScale, 9, h * 0.145) + 'px')
     }
-    if (i.type === 'text') style.color = inks[i.color] ?? inks[0]
     if (this.image) this.crop()
     if (!this.editor) displayText(this.copy, i.text, i.runs)
-    if (i.type === 'note') styleNote(i, this.face, this.copy)
-    else this.copy.style.fontFamily = typefaces[i.font] ?? typefaces.script
+    if (!isPhoto(i)) styleWriting(i, this.face, this.copy)
+    else if (i.type === 'polaroid') this.copy.style.fontFamily = faces.Caveat
     this.copy.style.fontSize = i.type === 'polaroid' ? 'var(--caption)' : i.fontSize * scale + 'px'
     this.copy.style.textAlign = i.align
     this.label()
@@ -138,16 +134,20 @@ export class Piece {
   }
   // Measure the actual wrapped content at the current board scale, including
   // inline emphasis. Long notes can still scroll beyond the paper size limit.
-  fitNote() {
+  fitWriting() {
     const i = this.item
-    if (i.type !== 'note') return
+    if (isPhoto(i)) return
     const scale = this.layout.scale(i)
     const box = this.editor ?? this.copy
     const extra = box.scrollHeight - box.clientHeight
     if (extra <= 1) return
-    const max = Math.min(570, (this.layout.height * 0.74) / this.layout.base)
+    const note = i.type === 'note'
+    const max = Math.min(
+      note ? 570 : 780,
+      (this.layout.height * (note ? 0.74 : 0.86)) / this.layout.base,
+    )
     if (i.height >= max) return
-    i.height = Math.min(max, Math.ceil(i.height + (extra + 4) / (scale * 0.76)))
+    i.height = Math.min(max, Math.ceil(i.height + (extra + 4) / (scale * (note ? 0.76 : 1))))
     this.render()
   }
   light() {
@@ -211,12 +211,7 @@ export class Piece {
       if (i.type === 'note' && i.runs) i.runs = adjustRuns(i.runs, i.text, field.value)
       i.text = i.type === 'polaroid' ? field.value.replace(/[\r\n]/g, ' ') : field.value
       if (field.value !== i.text) field.value = i.text
-      if (i.type === 'note') this.fitNote()
-      if (i.type === 'text' && field.scrollHeight > field.clientHeight + 1) {
-        const diff = (field.scrollHeight - field.clientHeight) / this.layout.scale(i)
-        const max = Math.min(780, (this.layout.height * 0.86) / this.layout.base)
-        if (i.height < max) i.height = Math.min(max, i.height + diff + 4)
-      }
+      this.fitWriting()
       this.render()
       change()
     }
