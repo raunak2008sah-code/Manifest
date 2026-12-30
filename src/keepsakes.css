@@ -1,0 +1,563 @@
+.piece .face.stationery:is([data-kind='decor'], [data-kind='letter']),
+.stationery:is([data-kind='decor'], [data-kind='letter']) {
+  box-shadow: none;
+}
+.stationery .st-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  stroke: none;
+}
+.stationery[data-kind='decor'] {
+  color: var(--accent);
+  --decor-shadow: drop-shadow(0.55px 1.4px 1px #100904b0) drop-shadow(1.2px 4px 3px #170f0870);
+  filter: brightness(var(--light, 1)) var(--decor-shadow);
+  transition: filter 0.18s var(--ease);
+}
+.piece.lifted .stationery[data-kind='decor'] {
+  --decor-shadow: drop-shadow(1px 5px 3px #1009048a) drop-shadow(2px 9px 7px #170f085c);
+}
+.stationery[data-object='tape'] {
+  --decor-shadow: drop-shadow(0 1.15px 0.5px #110b0366);
+}
+.stationery[data-kind='decor'].st-flat {
+  filter: brightness(var(--light, 1));
+}
+.st-tag,
+.st-frame,
+.st-tape,
+.st-postage,
+.st-wax,
+.st-wax i,
+.st-wax b {
+  position: absolute;
+  inset: 0;
+}
+.st-frame {
+  box-shadow:
+    inset 0 0 0 0.55cqw #79522d,
+    inset 0 0 0 0.8cqw #ffe1ad,
+    inset 0 0 0 1.25cqw #925e29,
+    inset 0 0 0 1.7cqw #fac88b,
+    inset 0 0 0 3.1cqw var(--accent),
+    inset 0 0 0 3.5cqw #f7d0a1,
+    inset 0 0 0 3.8cqw #854b22,
+    inset 0 0 0 4.1cqw #ffe2a7;
+  border-radius: 1.1cqw;
+}
+.st-frame::after {
+  content: '';
+  position: absolute;
+  inset: 2.15cqw;
+  border: 0.45cqw dotted #ffedb9;
+  border-radius: 0.8cqw;
+}
+.st-tag {
+  clip-path: polygon(0 50%, 14% 0, 100% 0, 100% 100%, 14% 100%);
+  display: grid;
+  align-items: center;
+  padding: 0 5cqw 0 24cqw;
+  background: var(--print), var(--wall), var(--paper);
+  background-blend-mode: soft-light, normal, normal;
+  color: var(--accent);
+  font-size: 14cqw;
+}
+.st-tag span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.st-tag i {
+  position: absolute;
+  left: 8%;
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.2cqw solid #7c4c26;
+  background: var(--brass);
+  box-shadow: 0 0.4cqw 0.7cqw #41190688;
+}
+.st-tag i::after {
+  content: '';
+  position: absolute;
+  inset: 21%;
+  border-radius: 50%;
+  background: #231d16;
+  box-shadow:
+    0 0.4cqw #ffe0aa,
+    inset 0 0.7cqw 1cqw #000;
+}
+.st-tag::before,
+.st-tag::after {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 4%;
+  height: 0.3cqw;
+  background: var(--accent);
+  opacity: 0.66;
+}
+.st-tag::before {
+  top: 9%;
+}
+.st-tag::after {
+  bottom: 9%;
+}
+.st-tape {
+  clip-path: polygon(
+    0 0,
+    99% 1%,
+    98% 11%,
+    100% 18%,
+    99% 25%,
+    99% 36%,
+    98% 40%,
+    100% 57%,
+    99% 68%,
+    100% 75%,
+    98.5% 80%,
+    99% 97%,
+    1% 100%,
+    0.3% 87%,
+    2% 79%,
+    0 70%,
+    1% 62%,
+    0.5% 53%,
+    1.8% 44%,
+    0 35%,
+    1% 23%,
+    0 15%,
+    1.5% 9%
+  );
+  opacity: 0.83;
+  background:
+    var(--print),
+    repeating-linear-gradient(
+      65deg,
+      var(--accent) 0 4.6cqw,
+      transparent 4.6cqw 6cqw,
+      var(--accent) 6cqw 6.5cqw,
+      transparent 6.5cqw 10cqw
+    ),
+    var(--paper);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 1px #fff9,
+    inset 0 -1px #2816096b;
+}
+.st-wax {
+  color: color-mix(in srgb, var(--accent) 50%, #ffa35d);
+  filter: drop-shadow(0.12em 0.2em 0.16em #2610006b);
+}
+.st-wax i,
+.st-wax b {
+  border-radius: 47% 52% 45% 58% / 58% 45% 53% 48%;
+  background:
+    var(--patina) 45%/170px,
+    radial-gradient(ellipse at 40% 5%, #ffd7bd57, transparent 53%, #20000157 86%),
+    var(--accent);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0.04em 0.11em 0.13em #ffdfb697,
+    inset -0.06em -0.09em 0.13em #1a0304b5;
+}
+.st-wax i {
+  rotate: -18deg;
+}
+.st-wax i::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  rotate: 58deg;
+  border-radius: 45% 63% 45% 52% / 60% 48% 60% 44%;
+  box-shadow: inset 0.12em -0.12em 0.22em #ffbc9566;
+}
+.st-wax b {
+  inset: 11%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow:
+    inset 0.02em 0.08em 0.11em #340a06aa,
+    inset -0.04em -0.06em 0.09em #ffcc956b,
+    0 0.04em 0.06em #ffd7b83d;
+  text-shadow:
+    0 0.04em 0.02em #200102aa,
+    0 -0.03em 0.03em #ffd7b677;
+  font: 500 46cqw/1 var(--type);
+  padding: 6%;
+}
+.st-wax .st-art {
+  filter: drop-shadow(0 0.04em 0.025em #240000bd) drop-shadow(0 -0.025em 0.018em #ffc89a99);
+}
+.stationery .st-postage {
+  color: var(--accent);
+  background: var(--print), linear-gradient(145deg, #fffef433, #852d1414), var(--paper);
+  background-blend-mode: soft-light, normal, normal;
+  mask:
+    radial-gradient(circle at top center, transparent 20%, black 22%) top / 10% 5% repeat-x,
+    radial-gradient(circle at bottom center, transparent 20%, black 22%) bottom / 10% 5% repeat-x,
+    radial-gradient(circle at left center, transparent 20%, black 22%) left / 6% 8.3333% repeat-y,
+    radial-gradient(circle at right center, transparent 20%, black 22%) right / 6% 8.3333% repeat-y,
+    linear-gradient(black, black) center / 89% 91% no-repeat;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 4%;
+  text-align: center;
+  padding: 8% 9% 6%;
+  box-shadow: inset 0 0 0 0.5px #8758376b;
+}
+.st-postage small {
+  font-family: var(--type);
+  font-size: 12.7cqw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.st-paper,
+.st-env,
+.st-env .st-insert,
+.st-env .st-lid,
+.st-env .st-corners,
+.st-env .st-pocket,
+.st-env .st-front {
+  position: absolute;
+  inset: 0;
+}
+.st-paper,
+.st-env {
+  --lift: 0 1px 0 var(--shade), 0 2px 3px #10070077, var(--shade-dir, 1px) 6px 10px #110c0760;
+  box-shadow: var(--lift);
+  transition: box-shadow 0.22s var(--ease);
+}
+.lifted .stationery .st-env,
+.lifted .stationery > .st-paper {
+  --lift: 0 1px 0 var(--shade), 0 3px 4px #0805015e, 4px 17px 23px #0f060680;
+}
+.st-flat .st-env,
+.st-flat > .st-paper {
+  box-shadow: none;
+}
+.st-paper {
+  --ruling: linear-gradient(transparent, transparent);
+  --line: calc(var(--letters) * 1.24);
+  --dot: color-mix(in srgb, var(--ink) 18%, transparent);
+  --fibers: var(--print), linear-gradient(165deg, #ffffff24, #e7941d09 56%, #fff3ac11);
+  background: var(--fibers), var(--paper);
+  background-blend-mode: soft-light, normal, normal;
+  padding: var(--inset);
+  overflow: hidden;
+  border-radius: 0.4cqw;
+}
+.stationery:not(.st-unlined) .st-paper::after {
+  content: '';
+  position: absolute;
+  inset: 3cqw;
+  pointer-events: none;
+  border: 0.35cqw solid color-mix(in srgb, var(--accent) 66%, transparent);
+  outline: 0.17cqw solid color-mix(in srgb, var(--accent) 28%, transparent);
+  outline-offset: 0.84cqw;
+}
+.st-script {
+  height: 100%;
+  overflow: hidden;
+}
+.st-script,
+.st-paper aside {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: var(--letters);
+}
+.st-paper .st-heading {
+  display: block;
+  margin-bottom: 3.5cqw;
+  text-align: center;
+  color: var(--accent);
+  font:
+    400 1.18em/1.08 'EB Garamond',
+    serif;
+}
+.st-paper .st-date-line {
+  font: 500 3.6cqw/1.2 var(--body);
+  text-align: right;
+  opacity: 0.78;
+  margin-bottom: 3.7cqw;
+}
+.st-recipient {
+  font-size: 1.06em;
+}
+.st-address {
+  font: 500 3.8cqw/1.26 var(--body);
+  opacity: 0.85;
+}
+.st-paper .st-body {
+  line-height: var(--line);
+  background: var(--ruling);
+  margin-block: 2.4cqw;
+}
+.stationery[data-texture='Ruled'] .st-paper {
+  --ruling: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--line) - 0.26cqw),
+    var(--dot) calc(var(--line) - 0.26cqw) var(--line)
+  );
+}
+.stationery[data-texture='Graph'] .st-paper {
+  --ruling:
+    linear-gradient(to bottom, var(--dot) 0.18cqw, transparent 0.18cqw) 0 0 /5.5cqw 5.5cqw,
+    linear-gradient(90deg, var(--dot) 0.18cqw, transparent 0.18cqw) 0 0 /5.5cqw 5.5cqw;
+}
+.stationery[data-texture='Dots'] .st-paper {
+  --ruling: radial-gradient(circle, var(--dot) 0.25cqw, transparent 0.35cqw) 0 0/4.8cqw 4.8cqw;
+}
+.st-paper .st-signature {
+  font: 500 1.18em/1.2 var(--script);
+  color: var(--accent);
+  text-align: right;
+  padding-right: 4cqw;
+}
+.st-paper .st-postage,
+.st-env .st-postage {
+  inset: auto;
+  top: 8%;
+  right: 6%;
+  width: 15cqw;
+  height: 18cqw;
+  padding: 1.2cqw;
+  rotate: 4deg;
+  background-color: #faf1df;
+}
+.st-paper .st-postage small,
+.st-env .st-postage small {
+  font-size: 2.3cqw;
+}
+.st-paper .st-wax {
+  inset: auto auto 6cqw 8cqw;
+  width: 16cqw;
+  height: 16cqw;
+}
+.stationery[data-kind='letter'] .st-wax b {
+  font-size: 6.7cqw;
+}
+.st-paper:has(> .st-postage) .st-script {
+  padding-top: 17cqw;
+}
+[data-object='postcard'] .st-paper {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  padding: var(--inset);
+}
+[data-object='postcard'] .st-script {
+  padding-right: 3.5cqw;
+  border-right: 0.27cqw solid var(--rule);
+}
+[data-object='postcard'] aside {
+  padding: 19cqw 0 0 4.5cqw;
+}
+[data-object='postcard'] .st-address {
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+[data-object='postcard'] .st-date-line {
+  font-size: 3.2cqw;
+  text-align: left;
+}
+.st-env {
+  --fold: linear-gradient(133deg, #fff2, #fff0 50%, #713e140c 89%, #fff2);
+  inset: auto 0 0;
+  height: 100%;
+  border-radius: 0.9cqw;
+  background: var(--print), linear-gradient(to bottom, #47220955, #47220913), var(--paper);
+  background-blend-mode: soft-light, normal, normal;
+  perspective: 260cqw;
+  isolation: isolate;
+}
+.st-env .st-insert {
+  z-index: 2;
+  inset: 4% 4% 6%;
+  transition: transform 0.39s var(--ease);
+  transform: translateY(0);
+}
+.st-insert .st-paper {
+  --paper: color-mix(in srgb, var(--env-fill, #fff0d9) 52%, white);
+  --lift: 0 -1px 2px #2c180724, 0 2px 4px #230f076b;
+  --letters: calc(var(--letter-hand, 7cqw) * 0.84);
+  --inset: calc(var(--margin, 8cqw) * 0.7);
+}
+.st-env .st-lid {
+  z-index: 5;
+  transform-origin: top center;
+  transform: rotateX(0);
+  transition:
+    transform 0.49s 0.29s cubic-bezier(0.55, 0.05, 0.24, 1),
+    z-index 0s 0.51s;
+  filter: drop-shadow(0.1cqw 0.5cqw 0.3cqw #3217075c);
+}
+.st-lid::before,
+.st-corners::before,
+.st-pocket::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--print), var(--fold), var(--paper);
+  background-blend-mode: soft-light, normal, normal;
+}
+.st-env .st-lid::before {
+  background:
+    var(--print), linear-gradient(#6b3b0b0a, #fff3 25%, #fff1 53%, #47200620), var(--paper);
+  clip-path: polygon(0 0, 100% 0, 53% 58%, 50% 59%, 47% 58%);
+}
+[data-object='envelope'] .st-lid::before {
+  clip-path: polygon(0 0, 100% 0, 74% 50%, 26% 50%);
+}
+.st-env .st-corners {
+  z-index: 3;
+  filter: drop-shadow(0 -1px 1px #21160662);
+}
+.st-env .st-corners::before {
+  background:
+    var(--print), linear-gradient(120deg, #56310614, #56310625 58%, #ebaa5620), var(--paper);
+  clip-path: polygon(0 0, 50% 53%, 100% 0, 100% 100%, 0 100%);
+}
+.st-env .st-pocket {
+  z-index: 4;
+  filter: drop-shadow(0 -0.2cqw 0.36cqw #48260560);
+}
+.st-env .st-pocket::before {
+  clip-path: polygon(0 100%, 47% 40%, 53% 40%, 100% 100%);
+}
+.st-env .st-front {
+  z-index: 6;
+  pointer-events: none;
+}
+.st-env .st-label {
+  position: absolute;
+  top: 69%;
+  left: 9%;
+  right: 9%;
+  text-align: center;
+  font-size: 7.8cqw;
+  color: var(--ink);
+}
+.st-env .st-recipient {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.st-env .st-address {
+  font-size: 3.3cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-object='envelope'] .st-label {
+  top: 61%;
+  font-size: 6.3cqw;
+}
+.st-env .st-postage {
+  width: 13cqw;
+  height: 15.6cqw;
+  inset: 6% 4% auto auto;
+  filter: drop-shadow(0 1px 1px #0002);
+}
+.st-env .st-postage small {
+  font-size: 1.6cqw;
+}
+.st-env .st-handle {
+  position: absolute;
+  z-index: 7;
+  left: 41%;
+  top: 55%;
+  width: 18%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  transition:
+    rotate 0.23s,
+    scale 0.23s;
+}
+[data-object='envelope'] .st-env .st-handle {
+  top: 48%;
+  left: 45%;
+  width: 10%;
+}
+.st-env .st-handle:hover {
+  rotate: -4deg;
+  scale: 1.04;
+}
+.st-env .st-handle > i {
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  background: var(--metal);
+  box-shadow: 0 0.16cqw 0.65cqw #1a0c0577;
+}
+.st-env .st-handle > i::before {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 0.3cqw solid #4d2c1e;
+}
+.st-env .st-handle > i::after {
+  content: '';
+  position: absolute;
+  left: 36%;
+  top: 39%;
+  height: 21%;
+  width: 21%;
+  border-style: solid;
+  border-color: #fff4d4;
+  border-width: 0.54cqw 0.54cqw 0 0;
+  rotate: -45deg;
+}
+.st-open .st-env .st-handle > i::after {
+  rotate: 135deg;
+  top: 32%;
+}
+.stationery:not(.st-unlined) .st-front::after {
+  content: '';
+  position: absolute;
+  inset: 2.2cqw;
+  border: 0.3cqw solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+[data-object='envelope']:not(.st-unlined) .st-env .st-front::after {
+  inset: 0;
+  border: 1.3cqw solid;
+  border-image: repeating-linear-gradient(
+      45deg,
+      #934939 0 3cqw,
+      #fbf2db 3cqw 5cqw,
+      var(--accent) 5cqw 8cqw,
+      #fbf2db 8cqw 10cqw
+    )
+    5;
+}
+.st-open .st-env {
+  height: 57.142857%;
+}
+.st-open .st-lid {
+  transform: rotateX(178deg);
+  z-index: 1;
+  transition:
+    transform 0.45s cubic-bezier(0.42, 0, 0.18, 1.15),
+    z-index 0s 0.19s;
+}
+.st-open .st-insert {
+  transform: translateY(-82%);
+  transition: transform 0.49s 0.27s cubic-bezier(0.17, 0.64, 0.24, 1.05);
+}
+.st-open .st-insert .st-paper {
+  height: 125%;
+}
+.st-open .st-front .st-postage {
+  top: 59%;
+}
+.st-open .st-label {
+  left: 18%;
+  right: 18%;
+}
+.st-open .st-front::after {
+  clip-path: polygon(0 0, 5% 0, 5% 15%, 95% 15%, 95% 0, 100% 0, 100% 100%, 0 100%);
+}

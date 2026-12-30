@@ -14,8 +14,11 @@
   <body>
     <main id="room" aria-label="The Fabric Board">
       <div id="frame">
-        <div id="surface">
-          <div id="pieces" role="group" aria-label="Board objects" inert></div>
+        <div id="view">
+          <div id="surface">
+            <div id="paper-grid" aria-hidden="true"></div>
+            <div id="pieces" role="group" aria-label="Board objects" inert></div>
+          </div>
           <div id="add-zone" inert>
             <button
               id="add"
@@ -26,7 +29,7 @@
             >
               <span></span>
             </button>
-            <div id="menu" role="group" aria-label="Add to board" hidden></div>
+            <div id="menu" role="group" aria-label="Board tools" hidden></div>
           </div>
           <div id="shade"></div>
           <div class="glow"></div>
@@ -47,6 +50,9 @@
           </button>
           <div id="tools" role="group" aria-label="Object controls" hidden></div>
           <div id="alert" role="alert" hidden></div>
+          <div id="pages" hidden></div>
+          <div id="selection" hidden></div>
+          <div id="guides" aria-hidden="true"></div>
         </div>
       </div>
       <input

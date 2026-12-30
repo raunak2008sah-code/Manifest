@@ -1,5 +1,7 @@
 import { icon } from './icons'
-import { isPhoto, clamp, type Item, type Layout } from './model'
+import { isPhoto, isWriting, isStationery, clamp, type Item, type Layout } from './model'
+import { renderStationery } from './stationery'
+import { renderDrawing } from './drawing'
 import type { Motion } from './physics'
 import { adjustRuns } from './clipboard'
 import { displayText, faces, noteStyle, styleWriting, textStyle } from './notes'
@@ -67,12 +69,13 @@ export class Piece {
       window.append(this.image)
       this.face.append(window)
     }
-    if (i.type !== 'photo') {
+    if (isWriting(i) || i.type === 'polaroid') {
       this.copy.className = 'copy'
       this.face.append(this.copy)
     }
-    if (i.type !== 'text') {
+    if (isPhoto(i) || i.type === 'note') {
       this.pin.className = 'pin'
+      this.pin.title = 'Pin or release this item'
       this.pin.setAttribute('aria-hidden', 'true')
       root.append(this.pin)
     }
@@ -85,10 +88,20 @@ export class Piece {
       button.tabIndex = -1
       root.append(button)
     }
+    for (const dir of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) {
+      const edge = document.createElement('span')
+      edge.className = 'edge-grip'
+      edge.dataset.edge = dir
+      edge.setAttribute('aria-hidden', 'true')
+      root.append(edge)
+    }
     this.render()
   }
   setImage(blob: Blob, preview?: string) {
     this.source?.setImage(blob, preview)
+  }
+  get blob() {
+    return this.source?.blob
   }
   preview() {
     this.source?.open(this.item.alt, this.item.text)
@@ -116,6 +129,22 @@ export class Piece {
     style.width = w + 'px'
     style.height = h + 'px'
     style.zIndex = String(i.z)
+    this.el.classList.toggle('pinned', !!i.pinned)
+    this.face.style.opacity = String(i.opacity ?? 1)
+    this.face.style.outline = i.border
+      ? i.border * scale + 'px solid ' + (i.borderColor || '#faefd5')
+      : ''
+    this.face.style.outlineOffset = i.border ? -i.border * scale + 'px' : ''
+    this.el.style.setProperty(
+      '--adjust',
+      'brightness(' +
+        (i.brightness ?? 100) +
+        '%) contrast(' +
+        (i.contrast ?? 100) +
+        '%) saturate(' +
+        (i.saturation ?? 100) +
+        '%)',
+    )
     this.pin.style.left = (i.pin ?? 0.5) * 100 + '%'
     style.setProperty('--pin', clamp(w * 0.065, 10, 19) + 'px')
     this.light()
@@ -124,8 +153,10 @@ export class Piece {
       style.setProperty('--caption', clamp(w * 0.105 * this.captionScale, 9, h * 0.145) + 'px')
     }
     if (this.image) this.crop()
-    if (!this.editor) displayText(this.copy, i.text, i.runs)
-    if (!isPhoto(i)) styleWriting(i, this.face, this.copy)
+    if (isStationery(i)) renderStationery(i, this.face)
+    else if (i.type === 'drawing') renderDrawing(i, this.face)
+    else if (!this.editor) displayText(this.copy, i.text, i.runs)
+    if (isWriting(i)) styleWriting(i, this.face, this.copy)
     else if (i.type === 'polaroid') this.copy.style.fontFamily = faces.Caveat
     this.copy.style.fontSize = i.type === 'polaroid' ? 'var(--caption)' : i.fontSize * scale + 'px'
     this.copy.style.textAlign = i.align
@@ -136,7 +167,7 @@ export class Piece {
   // inline emphasis. Long notes can still scroll beyond the paper size limit.
   fitWriting() {
     const i = this.item
-    if (isPhoto(i)) return
+    if (!isWriting(i) || (i.type === 'note' ? i.noteStyle : i.textStyle)?.auto === false) return
     const scale = this.layout.scale(i)
     const box = this.editor ?? this.copy
     const extra = box.scrollHeight - box.clientHeight
@@ -169,16 +200,27 @@ export class Piece {
     const i = this.item
     this.source?.detail(i.zoom > 1 || this.el.classList.contains('cropping'))
     const instant = i.type === 'polaroid'
-    const ratio = i.imageWidth / i.imageHeight || 1
+    const turns = i.turns ?? 0
+    const ratio = (turns % 2 ? i.imageHeight / i.imageWidth : i.imageWidth / i.imageHeight) || 1
     const windowRatio = (i.width * (instant ? 0.89 : 1)) / (i.height * (instant ? 0.745 : 1))
     const w = Math.max(1, ratio / windowRatio) * i.zoom
     const h = Math.max(1, windowRatio / ratio) * i.zoom
     if (this.image) {
       const s = this.image.style
-      s.width = 100 * w + '%'
-      s.height = 100 * h + '%'
-      s.left = (1 - w) * 100 * i.panX + '%'
-      s.top = (1 - h) * 100 * i.panY + '%'
+      s.width = 100 * (turns % 2 ? h / windowRatio : w) + '%'
+      s.height = 100 * (turns % 2 ? w * windowRatio : h) + '%'
+      s.left = ((1 - w) * i.panX + w / 2) * 100 + '%'
+      s.top = ((1 - h) * i.panY + h / 2) * 100 + '%'
+      s.transform =
+        'translate(-50%, -50%) scale(' +
+        (i.flip ? -1 : 1) +
+        ',' +
+        (i.flipY ? -1 : 1) +
+        ') rotate(' +
+        turns * 90 +
+        'deg)'
+      this.el.dataset.shape = i.frameShape ?? 'square'
+      this.el.dataset.tone = i.tone ?? 'original'
     }
     const scale = this.layout.scale(i)
     return {

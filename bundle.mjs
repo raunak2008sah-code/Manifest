@@ -11,6 +11,16 @@ const mime = {
 }
 const uri = (path) => 'data:' + mime[extname(path)] + ';base64,' + dist(path).toString('base64')
 const licenses = [
+  'dancing-script',
+  'kalam',
+  'playfair-display',
+  'space-mono',
+  'pacifico',
+  'permanent-marker',
+  'quicksand',
+  'bebas-neue',
+  'amatic-sc',
+  'courgette',
   'dm-sans',
   'caveat',
   'eb-garamond',
@@ -23,6 +33,7 @@ const licenses = [
 ]
   .map((name) => read('./node_modules/@fontsource/' + name + '/LICENSE').toString())
   .join('\n\n')
+  .replace(/[ \t]+$/gm, '')
 writeFileSync('./dist/font-licenses.txt', licenses)
 let html = dist('index.html').toString()
 html = html

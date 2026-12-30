@@ -27,6 +27,7 @@ export function wirePaste(
     if (
       event.defaultPrevented ||
       previewOpen() ||
+      document.querySelector('dialog[open], #drawing') ||
       event.composedPath().some(isField) ||
       isField(document.activeElement)
     )

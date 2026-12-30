@@ -1,0 +1,280 @@
+/* Reuse the same four embedded maps in the room, swatches and offline export. */
+:root {
+  --slate: url('/slate.webp');
+  --walnut: url('/walnut.webp');
+  --cork: url('/cork.webp');
+  --wire: url('/spiral.webp');
+  --alloy:
+    var(--patina) center / 245px,
+    linear-gradient(140deg, #abaeaa, #575d5b 13%, #c6c7c2 32%, #787f80 55%, #4b524f 71%, #afb3b0);
+  --vinyl: radial-gradient(ellipse at 44% 14%, #285476, #1c4264 49%, #0c243d);
+  --enamel:
+    linear-gradient(115deg, #fffffb00 9%, #fff9 19%, #fff2 28%, #ffffff00 49%),
+    radial-gradient(ellipse at 58% 20%, #fffc, transparent 67%),
+    linear-gradient(166deg, #e0e4df, #edf0ec 53%, #d2d9d7);
+  --smoke:
+    linear-gradient(119deg, #f1ffff06 13%, #ecffff16 13.2%, #ecffff08 24%, transparent 24.2%),
+    linear-gradient(119deg, transparent 25%, #f1ffff0c 25.3%, transparent 33%),
+    radial-gradient(ellipse at 36% -4%, #9cc6c838, transparent 62%),
+    linear-gradient(143deg, #163640ca, #244651ac 47%, #0a202ecf);
+}
+
+/* Emulate the metal extrusion that surrounds glass and enamel boards. */
+:is([data-surface='glass'], [data-surface='white'], [data-surface='blueprint']) #frame {
+  background: var(--alloy);
+  background-blend-mode: soft-light, normal;
+  box-shadow:
+    inset 1px 2px 1px #fff9,
+    inset -1px -2px 2px #171c1ccb,
+    inset 0 0 3px 4px #16181885,
+    0 1px 2px #040503,
+    0 9px 19px #000b;
+}
+:is([data-surface='glass'], [data-surface='white'], [data-surface='blueprint']) #surface {
+  box-shadow:
+    0 0 0 1px #0a1a1c,
+    0 1px 1px 2px #bfc8c7,
+    0 -2px 0 2px #505d61,
+    0 0 2px 4px #14202a93;
+}
+
+/* Polished porcelain. The faint slate layer is scattered light from old wipes. */
+[data-surface='white'] #surface {
+  background: var(--enamel);
+}
+[data-surface='white'] #surface::before {
+  background:
+    linear-gradient(107deg, #fff1, #fffd 30%, #fff0 65%) 13% 1.8%/41% 1.35% no-repeat,
+    linear-gradient(107deg, #fff0, #fff 34%, #fff0 89%) 86% 1.8%/35% 1.35% no-repeat,
+    var(--slate) center / 1320px;
+  background-blend-mode: normal;
+  opacity: 0.054;
+  box-shadow: none;
+}
+[data-surface='white'] #surface::after {
+  box-shadow:
+    inset 0 0 2px 1px #182425a3,
+    inset 0 4px 7px -1px #222a2a69,
+    inset 1px -7px 27px -9px #58646569;
+  background: linear-gradient(172deg, #fff0 69%, #ffffff20 80%, #fff0);
+}
+
+/* Rubbed slate and the pale wood of a chalk rail. */
+[data-surface='chalk'] #frame,
+[data-surface='cork'] #frame {
+  background:
+    linear-gradient(180deg, #f7be7950, #ca832b20 31%, #49251021),
+    var(--walnut) 60% 40% / 795px;
+  background-blend-mode: normal;
+}
+[data-surface='chalk'] #surface::before {
+  background:
+    radial-gradient(ellipse at 39% 5%, #f8f4df15, transparent 53%),
+    radial-gradient(ellipse at 51% 27%, #010e1100 33%, #020a0f35 75%, #04070788 110%),
+    var(--slate) center / max(1136px, 100%);
+  background-blend-mode: normal;
+}
+[data-surface='chalk'] #surface::after {
+  background:
+    linear-gradient(to top, #eeeeda42, #eae9da15 3px, transparent 8px),
+    linear-gradient(to right, #f7f7d902, #f7f7d90b 30%, transparent 67%) bottom/100% 4px no-repeat;
+  box-shadow:
+    inset 0 1px 5px 2px #090708aa,
+    inset 2px -4px 12px -6px #f2f3c940;
+}
+
+[data-surface='wood'] #frame {
+  background:
+    var(--patina) 40% / 280px,
+    linear-gradient(155deg, #473726, #2d241d, #130d09);
+}
+[data-surface='wood'] #surface::before {
+  background:
+    radial-gradient(ellipse at 45% 4%, #ffcd8a2a, transparent 65%),
+    radial-gradient(ellipse at 49% 26%, #0e030000 31%, #1b070434 71%, #10070299 108%),
+    var(--walnut) center / max(1360px, 100%);
+  background-blend-mode: normal;
+  box-shadow:
+    inset 0 0 4px 2px #0b00099f,
+    inset 0 7px 14px #1c0f06ad,
+    inset 0 -2px 0 #f1c29372;
+}
+[data-finish='oak'][data-surface='wood'] #surface::before,
+[data-finish='oak'] .material-sample[data-material='wood'] {
+  filter: sepia(0.38) saturate(1.1) brightness(1.54);
+}
+[data-surface='cork'] #surface::before {
+  background:
+    radial-gradient(ellipse at 49% 8%, #fee3bc18, #ba773109 40%, #3b1c1030 74%, #2d100c88 110%),
+    var(--cork) 40% 50% / 572px;
+  background-blend-mode: normal;
+  box-shadow:
+    inset 0 5px 8px 1px #290f03a6,
+    inset 0 0 3px 2px #2b160bb8,
+    inset 0 -2px 8px #2e140545;
+}
+
+/* A translucent, bevelled pane against an indistinct studio interior. */
+[data-surface='glass'] #surface {
+  background:
+    linear-gradient(91deg, transparent 34%, #182b328f 37%, #182b3299 40%, transparent 44%),
+    linear-gradient(2deg, #172932 4%, #193544 24%, #354955 42%, #739494 63%, #90a8a9);
+}
+[data-surface='glass'] #surface::before {
+  background: var(--smoke);
+  background-blend-mode: normal;
+  box-shadow:
+    inset 0 -3px 2px #a6f6ff5e,
+    inset -3px 0 2px #a6f6ff48,
+    inset 0 2px 2px #193b47,
+    inset 2px 0 4px #cee2ef55;
+}
+[data-surface='glass'] #surface::after {
+  --mounting-stud: radial-gradient(
+    circle at 47% 45%,
+    #eef2ef 0 3%,
+    #a9b1af 14%,
+    #657074 25%,
+    #434b50 29%,
+    #aeb5b9 31%,
+    #383f42 33%,
+    #021923b3 37%,
+    #12303952 46%,
+    transparent 53%
+  );
+  --stud-size: clamp(20px, 3.3vmin, 33px);
+  background:
+    var(--mounting-stud) 4px 4px / var(--stud-size) var(--stud-size) no-repeat,
+    var(--mounting-stud) right 4px top 4px / var(--stud-size) var(--stud-size) no-repeat,
+    var(--mounting-stud) right 4px bottom 4px / var(--stud-size) var(--stud-size) no-repeat,
+    var(--mounting-stud) left 4px bottom 4px / var(--stud-size) var(--stud-size) no-repeat,
+    linear-gradient(119deg, transparent 63%, #ddffff04 63.2%, #eaffff09 78%, transparent 78.25%);
+  box-shadow:
+    inset 0 0 1px 1px #c9fff599,
+    inset 0 0 0 3px #073d4b9c,
+    inset 0 0 0 4px #c1f9ff38,
+    inset 0 3px 4px 5px #1531405e;
+}
+
+:is([data-surface='notebook'], [data-surface='paper']) {
+  --sheet: var(--pulp) center / 365px;
+  --sheet-color: #f6edda;
+}
+:is([data-surface='notebook'], [data-surface='paper'])[data-texture='rough'] {
+  --sheet: var(--slate) center / 830px, var(--pulp) center / 500px;
+  --sheet-color: #f3e7cd;
+}
+:is([data-surface='notebook'], [data-surface='paper'])[data-texture='linen'] {
+  --sheet: var(--texture) 27% 30% / 725px;
+  --sheet-color: #efe6d6;
+}
+:is([data-surface='notebook'], [data-surface='paper']) #surface {
+  background-color: var(--sheet-color);
+  box-shadow:
+    0 1px 3px #171210ab,
+    1px 2px 0 #b19e82,
+    2px 3px 1px #211d17;
+}
+:is([data-surface='notebook'], [data-surface='paper']) #surface::before {
+  background: var(--sheet), linear-gradient(160deg, #fffaf0, var(--sheet-color) 65%, #eee2ca);
+  background-blend-mode: soft-light;
+  box-shadow:
+    inset 0 0 2px #78573052,
+    inset 0 0 23px -6px #593b140f;
+}
+[data-surface='paper'] #surface::after {
+  background: radial-gradient(ellipse at 56% 22%, #fffffa21, transparent 66%);
+  box-shadow: inset 0 0 3px 1px #48382536;
+}
+[data-surface='notebook'] #frame {
+  background:
+    var(--pulp) center / 360px,
+    linear-gradient(112deg, #ffffff1a, #0002 65%, #fff1),
+    var(--cover, #70432d);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow:
+    inset 0 0 0 1px #180906a1,
+    inset 0 1px 3px 2px #ffebd664,
+    inset 0 -3px 2px 1px #100606ad,
+    0 9px 24px #0009;
+}
+[data-surface='notebook'] #surface::after {
+  --binding: clamp(32px, calc(var(--unit, 24px) * 2), 76px);
+  background:
+    var(--wire) left center / var(--binding) auto repeat-y,
+    linear-gradient(to right, #1e100322, #3119080a 50%, transparent) left / var(--binding) 100%
+      no-repeat,
+    linear-gradient(to right, #3c2e249c, #37251149 60%, transparent) left / 14px 100% no-repeat,
+    repeating-linear-gradient(to left, #514833 0 0.5px, #dbceb1 1px, #f5eedd 2px, #dfd3bb 3px)
+      right / 5px 100% no-repeat,
+    repeating-linear-gradient(to top, #9f8e6c 0 1px, #efe6cd 1px 2px, #d3c6ae 3px) bottom / 100% 4px
+      no-repeat;
+  box-shadow:
+    inset 0 0 3px #684b2f8a,
+    inset -5px -4px 5px #73542639;
+}
+
+/* The minor grid matches the drawing units. Major divisions span five units. */
+[data-surface='blueprint'] #frame {
+  background:
+    var(--patina) center / 245px,
+    linear-gradient(120deg, #414f5b, #22272b 48%, #586572);
+}
+[data-surface='blueprint'] #surface::before,
+.material-sample[data-material='blueprint'] {
+  --minor: var(--unit, 12px);
+  --major: calc(var(--minor) * 5);
+  background:
+    linear-gradient(to right, #d9f2ff14 1px, transparent 1px) top left / var(--minor) var(--minor),
+    linear-gradient(to bottom, #d9f2ff14 1px, transparent 1px) top left / var(--minor) var(--minor),
+    linear-gradient(to right, #e3fbff1a 1px, transparent 1px) top left / var(--major) var(--major),
+    linear-gradient(to bottom, #e3fbff1a 1px, transparent 1px) top left / var(--major) var(--major),
+    var(--pulp) center / 335px,
+    var(--vinyl);
+  background-blend-mode: normal, normal, normal, normal, soft-light, normal;
+}
+
+:is([data-surface='white'], [data-surface='paper'], [data-surface='notebook']) #shade {
+  background: radial-gradient(ellipse 80% 89% at 90% 4%, #090a0ae0, #070907f7 53%, #040605fa);
+}
+:is([data-surface='glass'], [data-surface='white']) .piece {
+  --cast: 0 1px 1px #03080a70, 0 3px 4px #07151b54, var(--shade-dir) 7px 14px #00090c52;
+}
+:is([data-surface='notebook'], [data-surface='paper']) .piece {
+  --cast: 0 1px 0.6px #3e200d52, 0 2px 3px #3b281746, var(--shade-dir) 5px 10px #26120a35;
+}
+
+/* Samples use a closer crop of the very same surface maps. */
+.material-sample[data-material='fabric'] {
+  background:
+    var(--texture) center / 750px,
+    #25503e;
+  background-blend-mode: soft-light;
+}
+.material-sample[data-material='chalk'] {
+  background: var(--slate) 48% 55% / 1260px;
+}
+.material-sample[data-material='cork'] {
+  background: var(--cork) 41% 12% / 570px;
+}
+.material-sample[data-material='wood'] {
+  background: var(--walnut) 22% 64% / 435px;
+}
+.material-sample[data-material='glass'] {
+  background: var(--smoke), #5d808a;
+}
+.material-sample[data-material='white'] {
+  background: var(--enamel);
+}
+.material-sample[data-material='paper'] {
+  background:
+    var(--pulp) center / 316px,
+    #f2e4c7;
+  background-blend-mode: soft-light;
+}
+.material-sample[data-material='notebook'] {
+  background:
+    var(--wire) left center / 24px auto repeat-y,
+    repeating-linear-gradient(to bottom, #9eb6bd 0 1px, transparent 1px 10px),
+    #f9efd7;
+}

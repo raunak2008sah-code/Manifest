@@ -56,7 +56,11 @@ function valid(item: Item): boolean {
   if (!item || typeof item.id !== 'string' || !item.id || typeof item.text !== 'string')
     return false
   const image = item.type === 'photo' || item.type === 'polaroid'
-  if (!image && item.type !== 'note' && item.type !== 'text') return false
+  if (!image && !['note', 'text', 'widget', 'letter', 'decor', 'drawing'].includes(item.type))
+    return false
+  if (item.type === 'drawing' && !item.drawing) return false
+  if (['widget', 'letter', 'decor'].includes(item.type) && !item.stationery) return false
+  if (item.boardId !== undefined && typeof item.boardId !== 'string') return false
   if (image ? typeof item.mediaId !== 'string' || !item.mediaId : item.mediaId != null) return false
   return (
     [item.x, item.y, item.width, item.height, item.angle, item.z, item.created, item.updated].every(

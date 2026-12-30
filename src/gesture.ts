@@ -1,4 +1,4 @@
-import { clamp, rad, type Item } from './model'
+import { clamp, rad, locked, type Item } from './model'
 import { Motion } from './physics'
 import type { Piece } from './piece'
 import { sound } from './sound'
@@ -22,7 +22,13 @@ export class Gesture {
   readonly piece: Piece
   readonly kind: Operation
   moving = false
-  constructor(p: Piece, e: PointerEvent, kind: Operation) {
+  private edge?: string
+  constructor(
+    p: Piece,
+    e: PointerEvent,
+    kind: Operation,
+    private adjust?: (point: Point, end: boolean) => Point,
+  ) {
     this.piece = p
     this.kind = kind
     this.id = e.pointerId
@@ -34,6 +40,11 @@ export class Gesture {
     const target = (e.target as HTMLElement).closest('button')
     this.sx = target?.classList.contains('flip-x') ? -1 : 1
     this.sy = target?.classList.contains('flip-y') ? -1 : 1
+    this.edge = (e.target as HTMLElement).dataset.edge
+    if (this.edge) {
+      this.sx = this.edge.includes('e') ? 1 : this.edge.includes('w') ? -1 : 0
+      this.sy = this.edge.includes('s') ? 1 : this.edge.includes('n') ? -1 : 0
+    }
     this.motion = new Motion(p.item.type, this.center.x, this.center.y)
     this.motion.move(this.center.x, this.center.y, e.timeStamp)
     p.el.setPointerCapture(e.pointerId)
@@ -55,12 +66,13 @@ export class Gesture {
       } else p.el.classList.add('adjusting')
     }
     if (moving) {
-      const target = p.layout.constrain(p.item, this.center.x + dx, this.center.y + dy)
+      const pos = p.layout.constrain(p.item, this.center.x + dx, this.center.y + dy)
+      const target = this.adjust?.(pos, false) ?? pos
       this.motion.move(target.x, target.y, e.timeStamp)
       if (!this.animated) {
         p.layout.place(p.item, target.x, target.y)
         p.position()
-      } else if (p.item.type !== 'text') sound.friction(this.motion.speed)
+      } else if (p.item.type !== 'text') sound.friction(this.motion.speed, p.item.type)
     } else {
       this.sample = e
       if (!this.frame) this.frame = requestAnimationFrame(() => this.apply())
@@ -86,12 +98,18 @@ export class Gesture {
       const current = Math.atan2(e.clientY - this.pivot.y, e.clientX - this.pivot.x)
       const degrees =
         (Math.atan2(Math.sin(current - initial), Math.cos(current - initial)) * 180) / Math.PI
-      const result = clamp(o.angle + degrees, -65, 65)
+      const result = ((o.angle + degrees + 540) % 360) - 180
       i.angle = Math.abs(result) < 1.3 ? 0 : result
       p.position()
     } else if (this.kind === 'resize') {
       const scale = p.layout.scale(o)
-      p.layout.resize(i, o, (this.sx * localX) / scale, (this.sy * localY) / scale)
+      let dw = (this.sx * localX) / scale,
+        dh = (this.sy * localY) / scale
+      if (locked(i)) {
+        if (!this.sx) dw = (dh * o.width) / o.height
+        if (!this.sy) dh = (dw * o.height) / o.width
+      }
+      p.layout.resize(i, o, dw, dh)
       // Keep the diagonally opposite corner anchored in board space.
       const w = (i.width * p.layout.scale(i) - o.width * scale) * this.sx * 0.5
       const h = (i.height * p.layout.scale(i) - o.height * scale) * this.sy * 0.5
@@ -121,7 +139,8 @@ export class Gesture {
       p.render()
     } else if (this.kind === 'move') {
       if (this.animated) {
-        const target = this.motion.release(time)
+        const point = this.motion.release(time)
+        const target = this.adjust?.(point, true) ?? point
         const end = p.layout.place(p.item, target.x, target.y)
         this.motion.retarget(end.x, end.y)
       } else p.stop()

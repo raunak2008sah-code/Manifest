@@ -1,9 +1,14 @@
 import { icon, type Icon } from './icons'
-import { clamp, rad, isPhoto } from './model'
+import { clamp, rad, isPhoto, isWriting } from './model'
+import { adjustment } from './adjust'
 import type { Piece } from './piece'
 import { writingTools, placePalette } from './note-tools'
 
 const labels = {
+  more: 'Typography and size',
+  size: 'Size and finish',
+  pin: 'Unpin object',
+  copy: 'Duplicate',
   preview: 'Preview image',
   replace: 'Replace image',
   crop: 'Crop and reposition',
@@ -15,8 +20,9 @@ const labels = {
   confirm: 'Remove',
 }
 export type Action = keyof typeof labels
-export type Mode = 'normal' | 'crop' | 'delete'
+export type Mode = 'normal' | 'crop' | 'size' | 'more' | 'delete'
 export const tools = document.querySelector<HTMLElement>('#tools')!
+export let syncAdjustment: () => void = () => {}
 
 export function buildTools(
   p: Piece,
@@ -24,14 +30,26 @@ export function buildTools(
   action: (a: Action) => void,
   zoom: () => void,
   format: () => void,
+  before: () => () => void,
 ) {
   tools.replaceChildren()
   const i = p.item
-  tools.classList.toggle('note-tools', !isPhoto(i) && mode === 'normal')
+  syncAdjustment = () => {}
+  tools.classList.toggle('note-tools', isWriting(i) && mode === 'normal' && !i.pinned)
+  const adjusting = mode === 'crop' || mode === 'size' || mode === 'more'
+  tools.classList.toggle('adjust', adjusting)
+  tools.removeAttribute('data-tab')
   function add(a: Action) {
     const button = document.createElement('button')
     button.dataset.action = a
-    const name = a === 'edit' && i.type === 'polaroid' ? 'Edit caption' : labels[a]
+    const name =
+      a === 'edit'
+        ? i.type === 'polaroid'
+          ? 'Edit caption'
+          : i.type === 'letter'
+            ? 'Open letter'
+            : 'Edit ' + i.type
+        : labels[a]
     button.title = name
     button.setAttribute('aria-label', name)
     button.innerHTML = a === 'confirm' ? 'Remove' : icon(a as Icon)
@@ -41,32 +59,28 @@ export function buildTools(
   if (mode === 'delete') {
     add('cancel')
     add('confirm')
-  } else if (mode === 'crop') {
-    add('cancel')
-    const label = document.createElement('label')
-    label.htmlFor = 'zoom'
-    label.textContent = 'Zoom'
-    const slider = document.createElement('input')
-    slider.id = 'zoom'
-    slider.type = 'range'
-    slider.min = '1'
-    slider.max = '4'
-    slider.step = '.01'
-    slider.value = String(i.zoom)
-    slider.oninput = () => {
-      i.zoom = slider.valueAsNumber
-      p.crop()
-      zoom()
-    }
-    tools.append(label, slider)
-    add('done')
-  } else if (!isPhoto(i)) {
-    writingTools(tools, p, action, format)
+  } else if (i.pinned) {
+    add('pin')
+    add('copy')
+  } else if (adjusting) {
+    syncAdjustment = adjustment(
+      tools,
+      p,
+      action,
+      zoom,
+      mode === 'crop' ? 'Crop' : mode === 'more' ? 'Type' : 'Size',
+    )
+  } else if (isWriting(i)) {
+    writingTools(tools, p, action, format, before)
   } else {
     if (i.type !== 'photo') add('edit')
-    add('preview')
-    add('replace')
-    add('crop')
+    if (isPhoto(i)) {
+      add('preview')
+      add('replace')
+      add('crop')
+    }
+    add('size')
+    add('copy')
     add('level')
     add('delete')
   }
@@ -80,13 +94,15 @@ export function positionTools(p: Piece) {
   const i = p.item,
     b = p.layout,
     scale = b.scale(i)
-  const { x, y } = b.center(i)
+  const center = b.center(i)
+  const x = center.x + b.offsetX,
+    y = center.y + b.offsetY
   const halfW = (i.width * scale) / 2 + 5,
     halfH = (i.height * scale) / 2 + 5
   const c = Math.cos(rad(i.angle)),
     s = Math.sin(rad(i.angle))
-  const width = b.width,
-    height = b.height
+  const width = b.viewportWidth,
+    height = b.viewportHeight
   const corners = [
     [1, 1],
     [1, -1],
@@ -132,7 +148,7 @@ export function positionTools(p: Piece) {
   }
   let left = clamp(x - w / 2, 6, width - w - 6)
   const switchBox = document.querySelector('#switch')!.getBoundingClientRect()
-  const surface = p.el.parentElement!.getBoundingClientRect()
+  const surface = tools.parentElement!.getBoundingClientRect()
   if (left + w > switchBox.left - surface.left - 5 && top < switchBox.bottom - surface.top + 5) {
     left = Math.max(6, switchBox.left - surface.left - 6 - w)
   }

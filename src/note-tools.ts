@@ -60,6 +60,7 @@ export function writingTools(
   p: Piece,
   action: (a: Action) => void,
   format: () => void,
+  before: () => () => void,
 ) {
   const i = p.item
   const text = i.type === 'text'
@@ -110,8 +111,9 @@ export function writingTools(
   stepper.className = 'size-steps'
   top.append(stepper)
   const setSize = (value: number) => {
+    const done = before()
     i.fontSize = clamp(Math.round(value || i.fontSize), 14, maxSize)
-    apply({})
+    apply({}, done)
   }
   const minus = button(stepper, 'smaller', 'Smaller type', '−', () => setSize(i.fontSize - 2))
   const size = document.createElement('input')
@@ -145,8 +147,9 @@ export function writingTools(
     apply({ italic: !style().italic }),
   )
   const align = button(row, 'align', 'Change alignment', '', () => {
+    const done = before()
     i.align = i.align === 'left' ? 'center' : i.align === 'center' ? 'right' : 'left'
-    apply({})
+    apply({}, done)
   })
   const spacing = select(row, 'Line spacing', 'spacing', icon('spacing'))
   for (const [name, value] of [
@@ -157,7 +160,8 @@ export function writingTools(
   ])
     spacing.add(new Option(name, value))
   spacing.onchange = () => apply({ lineHeight: Number(spacing.value) })
-  button(row, 'level', 'Straighten', icon('level'), () => action('level'))
+  if (writing) button(row, 'level', 'Straighten', icon('level'), () => action('level'))
+  else button(row, 'more', 'Typography and size', icon('more'), () => action('more'))
   if (!writing) button(row, 'delete', 'Remove', icon('delete'), () => action('delete'))
   else button(row, 'cancel', 'Cancel writing', icon('cancel'), () => action('cancel'))
 
@@ -182,11 +186,12 @@ export function writingTools(
     ink.style.setProperty('--sample', s.ink)
     ink.title = 'Text color · ' + s.ink.toUpperCase()
   }
-  function apply(change: Partial<NoteStyle>) {
+  function apply(change: Partial<NoteStyle>, done = before()) {
     if (text) i.textStyle = textStyle(i, { ...i.textStyle, ...change })
     else i.noteStyle = noteStyle({ ...i.noteStyle, ...change })
     sync()
     format()
+    done()
   }
   for (const b of [paper, ink]) b?.setAttribute('aria-expanded', 'false')
   for (const container of [top, row])

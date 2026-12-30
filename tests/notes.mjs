@@ -30,7 +30,7 @@ test('old notes keep the original design and overrides are validated per item', 
     defaults,
   )
   assert.equal(noteStyle({ lineHeight: 100 }).lineHeight, 2)
-  assert.equal(Object.keys(faces).length, 11)
+  assert.equal(Object.keys(faces).length, 21)
   assert.equal(papers.length, 9)
 })
 test('standalone writing retains old fonts and inks and saves exact colors on transparent surfaces', () => {

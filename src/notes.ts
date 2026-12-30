@@ -25,9 +25,27 @@ export const faces = {
   'EB Garamond': '"EB Garamond", Georgia, serif',
   'DM Sans': '"DM Sans", sans-serif',
   Monospace: 'ui-monospace, Consolas, "Liberation Mono", monospace',
+  'Dancing Script': '"Dancing Script", cursive',
+  Kalam: '"Kalam", cursive',
+  'Playfair Display': '"Playfair Display", serif',
+  'Space Mono': '"Space Mono", monospace',
+  Pacifico: '"Pacifico", cursive',
+  'Permanent Marker': '"Permanent Marker", cursive',
+  Quicksand: '"Quicksand", sans-serif',
+  'Bebas Neue': '"Bebas Neue", sans-serif',
+  'Amatic SC': '"Amatic SC", cursive',
+  Courgette: '"Courgette", cursive',
 }
 export type Family = keyof typeof faces
 export type TextStyle = {
+  tracking?: number
+  underline?: boolean
+  strike?: boolean
+  background?: string
+  shadow?: boolean
+  vertical?: 'start' | 'center' | 'end'
+  wrap?: boolean
+  auto?: boolean
   ink: string
   family: Family
   bold: boolean
@@ -111,6 +129,18 @@ export function inkPalette(paper: string) {
 
 function typography(value: Partial<TextStyle> | undefined, fallback: TextStyle): TextStyle {
   return {
+    ...(value?.tracking && Number.isFinite(value.tracking)
+      ? { tracking: clamp(value.tracking, -2, 14) }
+      : {}),
+    ...(value?.underline === true ? { underline: true } : {}),
+    ...(value?.strike === true ? { strike: true } : {}),
+    ...(hex(value?.background) ? { background: value.background } : {}),
+    ...(value?.shadow === true ? { shadow: true } : {}),
+    ...(value?.vertical === 'start' || value?.vertical === 'end' || value?.vertical === 'center'
+      ? { vertical: value.vertical }
+      : {}),
+    ...(value?.wrap === false ? { wrap: false } : {}),
+    ...(value?.auto === false ? { auto: false } : {}),
     ink: hex(value?.ink) ? value.ink.toLowerCase() : fallback.ink,
     family: value?.family && Object.hasOwn(faces, value.family) ? value.family : fallback.family,
     bold: value?.bold === true,
@@ -159,6 +189,16 @@ export function styleWriting(i: Item, face: HTMLElement, copy: HTMLElement) {
     copy.style.textShadow =
       contrast(style.ink, '#254739') < 3 ? '0 0 1px #ffffe8, 0 0 2px #fff9, 0 1px 4px #fff5' : ''
   face.style.color = style.ink
+  if (!note) face.style.backgroundColor = style.background ?? ''
+  copy.style.letterSpacing = style.tracking ? style.tracking / 100 + 'em' : ''
+  copy.style.textDecorationLine =
+    [style.underline ? 'underline' : '', style.strike ? 'line-through' : ''].join(' ').trim() ||
+    'none'
+  copy.style.whiteSpace = style.wrap === false ? 'pre' : 'pre-wrap'
+  copy.style.alignContent = style.vertical ? 'safe ' + style.vertical : ''
+  copy.style.justifyContent = style.vertical ? 'safe ' + style.vertical : ''
+  if (style.shadow) copy.style.textShadow = '0 .07em .09em #0008, 0 .12em .3em #08030050'
+  else if (note) copy.style.textShadow = ''
   copy.style.fontFamily = faces[style.family]
   copy.style.fontWeight = style.bold ? '700' : note && style.family === 'Caveat' ? '500' : '400'
   copy.style.fontStyle = style.italic ? 'italic' : 'normal'

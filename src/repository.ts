@@ -60,6 +60,41 @@ export class Repository {
   all() {
     return Array.from(this.entries.values(), (e) => e.piece)
   }
+  async settled(ids: string[]) {
+    for (let round = 0; round < 200; round++) {
+      const entries = ids.map((id) => this.entries.get(id)).filter((e): e is Entry => !!e)
+      if (!entries.some((e) => e.busy || e.dirty)) return
+      for (const e of entries)
+        if (e.dirty && !e.busy) {
+          clearTimeout(e.timer)
+          void this.commit(e)
+        }
+      await new Promise((resolve) => setTimeout(resolve, 15))
+    }
+    throw Error('Could not finish saving this change.')
+  }
+  restore(snapshot: Item, blob?: Blob) {
+    const existing = this.get(snapshot.id),
+      item = structuredClone(snapshot)
+    item.rev = existing?.item.rev ?? 0
+    const replace = item.mediaId && item.mediaId !== existing?.item.mediaId
+    if (replace && !blob) throw Error('This photo is still loading.')
+    const upload = replace
+      ? {
+          blob: blob!,
+          mediaId: item.mediaId!,
+          imageWidth: item.imageWidth,
+          imageHeight: item.imageHeight,
+          alt: item.alt,
+          preview: URL.createObjectURL(blob!),
+        }
+      : undefined
+    if (existing) {
+      existing.item = item
+      existing.render()
+      this.save(existing, 0, upload)
+    } else this.attach(this.events.mount(item), upload)
+  }
   attach(piece: Piece, upload?: Media) {
     const { id, mediaId, rev } = piece.item
     const entry = { piece, busy: false, dirty: false, removing: false, remote: false }

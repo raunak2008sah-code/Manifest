@@ -1,0 +1,260 @@
+.st-dialog,
+#export-dialog {
+  padding: 0;
+  width: min(870px, 94vw);
+  height: min(640px, 91dvh);
+  border-radius: 16px;
+  border: 1px solid #a98a54;
+  color: #f4e8d2;
+  background:
+    var(--patina) center/320px,
+    linear-gradient(138deg, #302f27, #20221e);
+  background-blend-mode: soft-light;
+  box-shadow:
+    inset 0 1px #f2d9af35,
+    0 22px 80px #000a;
+  overflow: hidden;
+  outline: 0;
+  --cast: 1px 9px 22px #0005;
+  --shade-dir: 1px;
+}
+.st-dialog::backdrop,
+#export-dialog::backdrop {
+  background: #090e0cc7;
+  backdrop-filter: blur(5px);
+}
+:is(.st-dialog, #export-dialog) > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 66px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #f9d89a29;
+}
+:is(.st-dialog, #export-dialog) h2 {
+  font:
+    400 25px 'EB Garamond',
+    serif;
+  margin: 0 auto 0 0;
+}
+:is(.st-dialog, #export-dialog) button {
+  padding: 8px 14px;
+  min-height: 34px;
+  border-radius: 7px;
+  background: #fce7c411;
+  color: #f5e9d1;
+  font-size: 13px;
+}
+:is(.st-dialog, #export-dialog) button:hover {
+  filter: brightness(1.12);
+  box-shadow: inset 0 0 0 1px #ffdfa963;
+}
+.st-panels,
+.export-panels {
+  display: grid;
+  height: calc(100% - 66px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 41%);
+  min-height: 0;
+  grid-template-rows: 100%;
+}
+.st-stage,
+.export-stage {
+  background:
+    var(--texture) center/760px,
+    radial-gradient(ellipse at 45% 10%, #3b5b45, #0d221c);
+  background-blend-mode: soft-light;
+  box-shadow: inset 0 1px 16px #0007;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+  padding: 6%;
+}
+.st-stage:has(.st-stage-row:not([hidden])) {
+  padding-bottom: 70px;
+}
+.st-preview {
+  position: relative;
+  filter: drop-shadow(2px 10px 8px #120c0559);
+  max-height: 100%;
+}
+.st-reader {
+  position: absolute;
+  inset: 14px 16px 70px;
+  overflow: auto;
+  font-size: 20px;
+  white-space: pre-wrap;
+  padding: 6%;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 14px #0005;
+  user-select: text;
+}
+.st-stage-row {
+  display: flex;
+  gap: 6px;
+  position: absolute;
+  bottom: 16px;
+  justify-content: center;
+  width: 100%;
+}
+.st-stage-row button {
+  background: #1d231eee;
+  border: 1px solid #c9aa76a1;
+}
+.st-form,
+.export-form {
+  padding: 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9b855f66 transparent;
+  font-size: 13px;
+}
+.st-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 9px;
+}
+.st-wide {
+  grid-column: 1/-1;
+}
+.st-fields h3 {
+  font-size: 15px;
+  font-weight: 500;
+  border-top: 1px solid #f9ddaa33;
+  padding-top: 15px;
+  margin: 18px 0 0;
+}
+.st-dialog label {
+  font-size: 13px;
+  min-width: 0;
+  color: #f9e4bd;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.st-dialog :is(input, textarea, select) {
+  width: 100%;
+  max-width: 100%;
+  padding: 8px 9px;
+  color: #fff7eb;
+  min-height: 34px;
+  accent-color: #d3aa6f;
+  resize: vertical;
+}
+.st-dialog label.st-check {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  align-items: center;
+}
+.st-dialog input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+}
+.st-week,
+.st-presets,
+.st-colors,
+.st-tasks > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+.st-tasks > div + div {
+  margin-top: 6px;
+}
+.st-tasks input[type='checkbox'] {
+  flex: none;
+}
+.st-week {
+  gap: 3px;
+}
+.st-week button {
+  padding: 4px;
+  flex: 1;
+}
+.st-presets button {
+  border-radius: 50%;
+  width: 28px;
+  min-height: 28px;
+  height: 28px;
+  border: 1px solid #fff6;
+  padding: 0;
+}
+.st-colors label {
+  flex: auto;
+}
+.st-colors input[type='color'] {
+  padding: 1px 4px;
+}
+.st-hint {
+  font-size: 12px;
+  color: #c8bfab;
+}
+.st-form :is(input, textarea, select) {
+  border: 1px solid #e3c28e42;
+  border-radius: 6px;
+  background: #13140f73;
+  font-family: inherit;
+}
+.st-form :is(input, textarea, select):focus-visible {
+  outline: 1px solid #eac791;
+}
+.st-dialog .st-fields label:has(input[type='date']),
+.st-dialog .st-fields label:has(input[type='time']) {
+  grid-column: 1/-1;
+}
+.st-dialog button.st-save {
+  color: #332413;
+  background: linear-gradient(#efdaad, #d6b278);
+}
+@media (max-width: 710px) {
+  .st-dialog,
+  #export-dialog {
+    height: 94dvh;
+  }
+  :is(.st-dialog, #export-dialog) > header {
+    padding-inline: 10px;
+  }
+  :is(.st-dialog, #export-dialog) h2 {
+    font-size: 21px;
+  }
+  .st-panels,
+  .export-panels {
+    grid-template-columns: 100%;
+    grid-template-rows: 40% 60%;
+  }
+  .st-stage {
+    padding: 8px 6%;
+  }
+  .st-stage:has(.st-stage-row:not([hidden])) {
+    padding-bottom: 45px;
+  }
+  .st-stage-row {
+    bottom: 6px;
+  }
+  .st-stage-row button {
+    padding: 6px 8px;
+    min-height: 30px;
+  }
+  .st-form,
+  .export-form {
+    padding: 14px;
+  }
+}
+@media (max-height: 480px) {
+  .st-panels,
+  .export-panels {
+    grid-template-columns: 48% 52%;
+    grid-template-rows: 100%;
+  }
+  .st-stage-row button {
+    padding: 5px;
+    font-size: 11px;
+  }
+}

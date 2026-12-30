@@ -151,8 +151,8 @@ async function desktop() {
   await add()
   await option('Photo').waitFor()
   assert.deepEqual(
-    (await page.locator('#menu button').allTextContents()).map((s) => s.trim()),
-    ['Photo', 'Polaroid', 'Note', 'Text'],
+    (await page.locator('#menu .quick button').allTextContents()).map((s) => s.trim()),
+    ['Photo', 'Polaroid', 'Note', 'Text', 'Draw', 'Letter'],
   )
   await outside()
   await page.locator('#menu').waitFor({ state: 'hidden' })

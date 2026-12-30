@@ -38,6 +38,9 @@ export class PhotoSource {
   constructor(img: HTMLImageElement) {
     this.img = img
   }
+  get blob() {
+    return this.original
+  }
 
   private display(blob: Blob, url = URL.createObjectURL(blob)) {
     const previous = this.url

@@ -1,9 +1,30 @@
 import type { NoteStyle, TextStyle } from './notes'
 import type { TextRun } from './clipboard'
+import type { Stationery } from './stationery'
+import type { Drawing } from './drawing'
 
-export type Kind = 'photo' | 'polaroid' | 'note' | 'text'
+export type Kind =
+  'photo' | 'polaroid' | 'note' | 'text' | 'drawing' | 'letter' | 'widget' | 'decor'
 export type Item = {
   id: string
+  boardId?: string
+  stationery?: Stationery
+  drawing?: Drawing
+  frameShape?: string
+  tone?: string
+  turns?: number
+  flip?: boolean
+  lockRatio?: boolean
+  pinned?: boolean
+  keepLayer?: boolean
+  group?: string
+  opacity?: number
+  flipY?: boolean
+  border?: number
+  borderColor?: string
+  brightness?: number
+  contrast?: number
+  saturation?: number
   type: Kind
   x: number
   y: number
@@ -43,6 +64,9 @@ export interface Media {
 export const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n))
 export const rad = (deg: number) => (deg * Math.PI) / 180
 export const isPhoto = (i: Item) => i.type === 'photo' || i.type === 'polaroid'
+export const isWriting = (i: Item) => i.type === 'text' || i.type === 'note'
+export const isStationery = (i: Item) => ['letter', 'widget', 'decor'].includes(i.type)
+export const locked = (i: Item) => i.lockRatio ?? !isWriting(i)
 export const uid = () => crypto.randomUUID()
 
 export function create(type: Kind, z: number, media?: Media): Item {
@@ -93,22 +117,34 @@ export function assignMedia(i: Item, m: Media) {
   i.alt = m.alt
   i.zoom = 1
   i.panX = i.panY = 0.5
+  i.turns = 0
+  i.flip = false
+  i.flipY = false
 }
 
 // Coordinates follow the board. A single common scale preserves proportions,
 // with a minimum so the type and controls remain usable on a narrow screen.
 export class Layout {
+  offsetX = 0
+  offsetY = 0
+  zoom = 1
+  viewportWidth = 1
+  viewportHeight = 1
   width = 1
   height = 1
   base = 1
   measure(surface: HTMLElement) {
     this.width = surface.clientWidth
     this.height = surface.clientHeight
+    this.viewportWidth = this.width
+    this.viewportHeight = this.height
     const minimum = clamp(0.59 + (this.width - 390) * 0.00048, 0.59, 0.71)
     this.base = clamp(Math.min(this.width / 1220, this.height / 755), minimum, 1.45)
   }
   scale(i: Item) {
-    return Math.min(this.base, (this.width * 0.89) / i.width, (this.height * 0.86) / i.height)
+    if (i.type === 'drawing')
+      return Math.min(this.base, this.width / i.width, this.height / i.height)
+    return Math.min(this.base, this.width / i.width, this.height / i.height)
   }
   constrain(i: Item, x: number, y: number) {
     const s = this.scale(i)
@@ -136,21 +172,21 @@ export class Layout {
   }
   resize(i: Item, original: Item, dx: number, dy: number) {
     const { width: w, height: h } = original
-    const maxW = Math.min(910, (this.width * 0.89) / this.base)
-    const maxH = Math.min(785, (this.height * 0.86) / this.base)
-    if (isPhoto(i)) {
+    const maxW = this.width / this.base
+    const maxH = this.height / this.base
+    if (locked(i)) {
       const factor = 1 + (dx * w + dy * h) / (w * w + h * h)
       const max = Math.min(maxW / w, maxH / h)
-      const scale = clamp(
-        factor,
-        Math.min(max, Math.max(102 / Math.max(w, h), 46 / Math.min(w, h))),
-        max,
-      )
+      const min =
+        i.type === 'drawing'
+          ? 18 / Math.max(w, h)
+          : Math.max(70 / Math.max(w, h), 35 / Math.min(w, h))
+      const scale = clamp(factor, Math.min(max, min), max)
       i.width = w * scale
       i.height = h * scale
     } else {
-      i.width = clamp(w + dx, 120, maxW)
-      i.height = clamp(h + dy, i.type === 'note' ? 110 : 56, maxH)
+      i.width = clamp(w + dx, isWriting(i) ? 120 : 42, maxW)
+      i.height = clamp(h + dy, i.type === 'note' ? 110 : i.type === 'text' ? 56 : 42, maxH)
     }
   }
 }
