@@ -69,6 +69,7 @@
 }
 #menu,
 #tools,
+#touch-paste,
 #alert {
   color: #f8efdc;
   background:
@@ -82,6 +83,19 @@
     inset 0 1px #fce5b021,
     0 3px 4px #0005,
     1px 10px 22px #01050270;
+}
+#touch-paste {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.93rem;
+  height: 44px;
+  padding: 0 16px;
+  z-index: 4;
+}
+#touch-paste svg {
+  color: #e6c993;
 }
 #menu {
   position: absolute;

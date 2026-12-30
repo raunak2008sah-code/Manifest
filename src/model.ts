@@ -1,3 +1,6 @@
+import type { NoteStyle } from './notes'
+import type { TextRun } from './clipboard'
+
 export type Kind = 'photo' | 'polaroid' | 'note' | 'text'
 export type Item = {
   id: string
@@ -19,6 +22,8 @@ export type Item = {
   panX: number
   panY: number
   text: string
+  noteStyle?: NoteStyle
+  runs?: TextRun[]
   fontSize: number
   font: 'script' | 'serif' | 'sans'
   color: number
@@ -72,7 +77,7 @@ export function create(type: Kind, z: number, media?: Media): Item {
   if (media) {
     assignMedia(item, media)
     if (type === 'photo') {
-      const aspect = clamp(media.imageWidth / media.imageHeight, 0.24, 4)
+      const aspect = media.imageWidth / media.imageHeight
       item.width = Math.min(300, 310 * aspect)
       item.height = item.width / aspect
     }

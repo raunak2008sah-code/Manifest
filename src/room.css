@@ -1,6 +1,13 @@
 @import '@fontsource/dm-sans/latin-500.css';
 @import '@fontsource/caveat/latin-500.css';
 @import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/caveat/latin-700.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/roboto/latin-400.css';
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/montserrat/latin-400.css';
+@import '@fontsource/lato/latin-400.css';
+@import '@fontsource/merriweather/latin-400.css';
 
 :root {
   color-scheme: dark;

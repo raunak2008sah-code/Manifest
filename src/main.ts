@@ -3,6 +3,11 @@ import './controls.css'
 import { sound } from './sound'
 import { icon } from './icons'
 import { wireSwitch } from './button'
+import { wirePaste } from './paste'
+import type { Clip } from './clipboard'
+import { previewOpen } from './preview'
+import { dismissPalette } from './note-tools'
+import { sizePastedNote } from './notes'
 import {
   Layout,
   create,
@@ -72,21 +77,56 @@ function mount(i: Item) {
   pieces.append(piece.el)
   return piece
 }
-void repo.load()
-function createPiece(type: Kind, upload?: Media) {
+const ready = repo.load()
+function createPiece(type: Kind, upload?: Media, paste?: Pick<Clip, 'text' | 'runs'>) {
   const item = create(type, ++highest, upload)
+  if (paste) {
+    item.text = paste.text
+    if (type === 'note') {
+      if (paste.runs) item.runs = paste.runs
+      sizePastedNote(item, layout)
+    }
+  }
   layout.start(item, repo.all().length)
   const p = mount(item)
+  if (paste && type === 'note') p.fitNote()
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    p.el.classList.add('arrive')
+    p.face.addEventListener('animationend', () => p.el.classList.remove('arrive'), { once: true })
+  }
   repo.attach(p, upload)
   if (!lit) return
   sound.drop(type)
-  if (!upload) {
+  if (!upload && !paste) {
     select(p)
     edit(p, true)
   } else if (!editing && !gesture) {
     select(p)
   }
 }
+
+wirePaste(
+  surface,
+  async (clip) => {
+    sound.unlock()
+    if (!lit) light.click()
+    menuOpen(false)
+    alert.hidden = true
+    await ready
+    let added = 0
+    for (const image of clip.images) {
+      try {
+        const media = await decode(image)
+        createPiece('photo', media, { text: added ? '' : clip.text })
+        added++
+      } catch {
+        report('Could not open a pasted image. Try copying it as a PNG or JPEG.')
+      }
+    }
+    if (!added && clip.text) createPiece('note', undefined, clip)
+  },
+  report,
+)
 
 function menuOpen(open: boolean) {
   menu.hidden = !open
@@ -188,7 +228,7 @@ function select(p?: Piece) {
   showTools(p)
 }
 function showTools(p: Piece) {
-  if (p !== selected || editing || gesture?.moving) return
+  if (p !== selected || (editing && p.item.type !== 'note') || gesture?.moving) return
   buildTools(
     p,
     mode,
@@ -196,17 +236,45 @@ function showTools(p: Piece) {
       if (selected === p) command(p, action)
     },
     () => repo.save(p, 160),
+    () => {
+      if (selected !== p) return
+      p.render()
+      p.fitNote()
+      positionTools(p)
+      repo.save(p, 90)
+    },
   )
 }
+let usingTools = false
+tools.addEventListener('pointerdown', (e) => {
+  usingTools = true
+  if (editing && (e.target as Element).closest('button')) e.preventDefault()
+})
+function releaseTools() {
+  usingTools = false
+}
+window.addEventListener('pointerup', releaseTools)
+window.addEventListener('pointercancel', releaseTools)
 function edit(p: Piece, fresh = false) {
   if (p.item.type === 'photo' || editing || mode !== 'normal') return
   p.stop()
   tools.hidden = true
-  editing = { piece: p, original: { ...p.item }, fresh }
+  editing = { piece: p, original: structuredClone(p.item), fresh }
   p.beginEdit(
-    () => repo.save(p, 150),
-    () => finishEdit(),
+    () => {
+      repo.save(p, 150)
+      if (!tools.hidden) positionTools(p)
+    },
+    (event) => {
+      if (
+        p.item.type === 'note' &&
+        (usingTools || tools.contains(event.relatedTarget as Node | null))
+      )
+        return
+      finishEdit()
+    },
   )
+  if (p.item.type === 'note') showTools(p)
 }
 function finishEdit(cancel = false) {
   if (!editing) return
@@ -215,6 +283,10 @@ function finishEdit(cancel = false) {
   if (cancel) {
     p.item.text = original.text
     p.item.height = original.height
+    if (p.item.type === 'note') {
+      const { runs, noteStyle, align, fontSize, angle } = original
+      Object.assign(p.item, { runs, noteStyle, align, fontSize, angle })
+    }
   }
   p.endEdit()
   if ((fresh && cancel) || (p.item.type === 'text' && !p.item.text.trim() && fresh)) {
@@ -241,12 +313,16 @@ function finishCrop(cancel: boolean) {
   cropStart = undefined
   mode = 'normal'
   p.el.classList.remove('cropping')
+  p.crop()
   repo.save(p)
   repo.resume(p)
 }
 function command(p: Piece, action: Action) {
   const i = p.item
   switch (action) {
+    case 'preview':
+      p.preview()
+      return
     case 'edit':
       edit(p)
       return
@@ -267,6 +343,11 @@ function command(p: Piece, action: Action) {
       return
     case 'cancel':
     case 'done':
+      if (editing?.piece === p) {
+        finishEdit(action === 'cancel')
+        selected?.el.focus({ preventScroll: true })
+        return
+      }
       if (mode === 'crop') finishCrop(action === 'cancel')
       mode = 'normal'
       showTools(p)
@@ -276,6 +357,7 @@ function command(p: Piece, action: Action) {
       mode = 'crop'
       cropStart = { ...i }
       p.el.classList.add('cropping')
+      p.crop()
       showTools(p)
       tools.querySelector('input')?.focus({ preventScroll: true })
       return
@@ -311,13 +393,16 @@ function find(target: EventTarget | null) {
   return id ? repo.get(id) : undefined
 }
 document.addEventListener('pointerdown', (e) => {
-  if (!lit || e.button !== 0 || !e.isPrimary || gesture) return
+  if (tap && find(e.target) !== tap.p) tap = undefined
+  if (!lit || previewOpen() || e.button !== 0 || !e.isPrimary || gesture) return
   const target = e.target as HTMLElement
+  if (!tools.contains(target)) dismissPalette(tools)
   if (
     zone.contains(target) ||
     tools.contains(target) ||
     light.contains(target) ||
-    alert.contains(target)
+    alert.contains(target) ||
+    target.closest('#touch-paste')
   )
     return
   menuOpen(false)
@@ -361,7 +446,7 @@ window.addEventListener('pointermove', (e) => {
     },
   )
 })
-let tap: { p: Piece; at: number } | undefined
+let tap: { p: Piece; at: number; x: number; y: number; kind: Gesture['kind'] } | undefined
 function endGesture(cancel = false, e?: PointerEvent) {
   if (!gesture || (e && e.pointerId !== gesture.id)) return
   const g = gesture,
@@ -374,17 +459,22 @@ function endGesture(cancel = false, e?: PointerEvent) {
     repo.save(p)
     showTools(p)
   } else if (!cancel && e && mode === 'normal') {
-    const double = tap?.p === p && e.timeStamp - tap.at < 425
+    const double =
+      tap?.p === p &&
+      tap.kind === g.kind &&
+      e.timeStamp - tap.at < 425 &&
+      Math.hypot(tap.x - e.clientX, tap.y - e.clientY) < (e.pointerType === 'touch' ? 24 : 8)
     if (double && g.kind === 'rotate') command(p, 'level')
     if (g.kind === 'move') {
-      if (
+      if (double && p.item.type === 'photo') p.preview()
+      else if (
         double ||
         (p.item.type === 'polaroid' &&
           document.elementFromPoint(e.clientX, e.clientY)?.closest('.copy'))
       )
         edit(p)
     }
-    tap = double ? undefined : { p, at: e.timeStamp }
+    tap = double ? undefined : { p, at: e.timeStamp, x: e.clientX, y: e.clientY, kind: g.kind }
   }
   repo.resume(p)
 }
@@ -399,9 +489,10 @@ document.addEventListener('focusin', (e) => {
   if (!zone.contains(e.target as Node)) menuOpen(false)
 })
 document.addEventListener('keydown', (e) => {
-  if (!lit || e.isComposing) return
+  if (!lit || previewOpen() || e.isComposing) return
   if (e.key === 'Escape') {
     e.preventDefault()
+    if (dismissPalette(tools, true)) return
     if (gesture) return endGesture(true)
     if (editing) {
       finishEdit(true)
@@ -424,7 +515,7 @@ document.addEventListener('keydown', (e) => {
     return
   }
   if (e.key === 'Tab' && selected && !tools.hidden && !editing) {
-    const first = tools.querySelector<HTMLElement>('button')
+    const first = tools.querySelector<HTMLElement>('select, button, input')
     const resize = selected.el.querySelector<HTMLElement>('.resize')
     if (!e.shiftKey && e.target === resize && first) {
       e.preventDefault()
@@ -436,7 +527,10 @@ document.addEventListener('keydown', (e) => {
       resize.focus({ preventScroll: true })
       return
     }
-    if (!e.shiftKey && e.target === tools.lastElementChild) {
+    if (
+      !e.shiftKey &&
+      e.target === Array.from(tools.querySelectorAll('button,select,input')).at(-1)
+    ) {
       e.preventDefault()
       const next = selected.el.nextElementSibling as HTMLElement | null
       if (!next) select()
@@ -465,7 +559,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault()
     if (handle?.classList.contains('rotate')) command(p, 'level')
     else if (handle?.classList.contains('resize')) p.el.focus()
-    else command(p, p.item.type === 'photo' ? 'crop' : 'edit')
+    else command(p, p.item.type === 'photo' ? 'preview' : 'edit')
     return
   }
   const dx = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')

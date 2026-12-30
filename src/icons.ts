@@ -1,4 +1,11 @@
 const symbols = {
+  preview:
+    '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  alignCenter: '<path d="M3 5h18M6 10h12M3 15h18M7 20h10"/>',
+  alignRight: '<path d="M3 5h18M9 10h12M3 15h18M11 20h10"/>',
+  spacing: '<path d="M5 4v16M2 7l3-3 3 3m-6 10 3 3 3-3M11 5h10M11 12h10M11 19h10"/>',
+  paste:
+    '<path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M8 3h8v4H8zm0 9h8m-8 4h5"/>',
   photo:
     '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.4"/><path d="m4 17 4-4 3 3 5-6 5 6"/>',
   polaroid:

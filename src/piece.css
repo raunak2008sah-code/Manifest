@@ -169,7 +169,9 @@
 }
 [data-type='note'] .face,
 [data-type='polaroid'] .face {
-  background: linear-gradient(109deg, #f3e8cc, #f9f0d9 42%, #efe2c1 92%, #f7ebd3);
+  background:
+    linear-gradient(109deg, #865b1e08, #fffdf027 42%, #8b530410 92%, #fff7bd08),
+    var(--paper, #f7edd3);
   color: #342f26;
   filter: brightness(var(--light));
   border-radius: 1px 2px 1.1% 0.65%;
@@ -257,8 +259,32 @@
   font-weight: 500;
 }
 [data-type='note'] .copy {
-  inset: 16% 9% 8%;
+  inset: min(16%, calc(2.45 * var(--pin))) 9% min(8%, 1.15em);
   line-height: 1.17;
+  tab-size: 4;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
+}
+[data-type='note']:not(.writing) .copy {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.piece.arrive .face,
+.piece.arrive .pin {
+  animation: attach-paper 0.29s var(--ease);
+}
+@keyframes attach-paper {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 1.035;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
 }
 [data-type='polaroid'] .copy {
   left: 5%;

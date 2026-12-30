@@ -10,7 +10,17 @@ const mime = {
   '.woff2': 'font/woff2',
 }
 const uri = (path) => 'data:' + mime[extname(path)] + ';base64,' + dist(path).toString('base64')
-const licenses = ['dm-sans', 'caveat', 'eb-garamond']
+const licenses = [
+  'dm-sans',
+  'caveat',
+  'eb-garamond',
+  'inter',
+  'roboto',
+  'poppins',
+  'montserrat',
+  'lato',
+  'merriweather',
+]
   .map((name) => read('./node_modules/@fontsource/' + name + '/LICENSE').toString())
   .join('\n\n')
 writeFileSync('./dist/font-licenses.txt', licenses)

@@ -1,6 +1,9 @@
 import { icon } from './icons'
 import { isPhoto, clamp, type Item, type Layout } from './model'
 import type { Motion } from './physics'
+import { adjustRuns } from './clipboard'
+import { displayText, noteStyle, styleNote } from './notes'
+import { PhotoSource } from './preview'
 import './piece.css'
 
 export const inks = ['#fff4d9', '#ffce93', '#d2e5dd', '#ffffff']
@@ -15,7 +18,7 @@ export class Piece {
   readonly face = document.createElement('div')
   readonly copy = document.createElement('div')
   private image?: HTMLImageElement
-  private url?: string
+  private source?: PhotoSource
   private pin = document.createElement('span')
   private frame = 0
   private editor?: HTMLTextAreaElement
@@ -23,6 +26,22 @@ export class Piece {
   readonly layout: Layout
   item: Item
   constructor(i: Item, layout: Layout, onMissing: () => void) {
+    if (i.type === 'note') {
+      i.noteStyle = noteStyle(i.noteStyle)
+      i.fontSize = Number.isFinite(i.fontSize) ? clamp(i.fontSize, 14, 48) : 26
+      if (!['left', 'center', 'right'].includes(i.align)) i.align = 'left'
+      if (!Array.isArray(i.runs)) delete i.runs
+      else
+        i.runs = i.runs.filter(
+          (run) =>
+            run &&
+            Number.isInteger(run.start) &&
+            Number.isInteger(run.end) &&
+            run.start >= 0 &&
+            run.end <= i.text.length &&
+            run.end > run.start,
+        )
+    }
     this.item = i
     this.layout = layout
     const root = this.el
@@ -38,6 +57,7 @@ export class Piece {
       const window = document.createElement('div')
       window.className = 'film'
       this.image = new Image()
+      this.source = new PhotoSource(this.image)
       this.image.decoding = 'async'
       this.image.draggable = false
       this.image.onerror = () => {
@@ -71,17 +91,15 @@ export class Piece {
     this.render()
   }
   setImage(blob: Blob, preview?: string) {
-    if (!this.image) return
-    const url = preview ?? URL.createObjectURL(blob)
-    this.image.src = url
-    if (this.url) URL.revokeObjectURL(this.url)
-    this.url = url
+    this.source?.setImage(blob, preview)
+  }
+  preview() {
+    this.source?.open(this.item.alt, this.item.text)
   }
   destroy() {
     this.stop()
     this.el.remove()
-    if (this.url) URL.revokeObjectURL(this.url)
-    this.url = undefined
+    this.source?.destroy()
   }
   label() {
     const i = this.item
@@ -110,12 +128,27 @@ export class Piece {
     }
     if (i.type === 'text') style.color = inks[i.color] ?? inks[0]
     if (this.image) this.crop()
-    if (!this.editor) this.copy.textContent = i.text
-    this.copy.style.fontFamily = typefaces[i.font] ?? typefaces.script
+    if (!this.editor) displayText(this.copy, i.text, i.runs)
+    if (i.type === 'note') styleNote(i, this.face, this.copy)
+    else this.copy.style.fontFamily = typefaces[i.font] ?? typefaces.script
     this.copy.style.fontSize = i.type === 'polaroid' ? 'var(--caption)' : i.fontSize * scale + 'px'
     this.copy.style.textAlign = i.align
     this.label()
     this.position()
+  }
+  // Measure the actual wrapped content at the current board scale, including
+  // inline emphasis. Long notes can still scroll beyond the paper size limit.
+  fitNote() {
+    const i = this.item
+    if (i.type !== 'note') return
+    const scale = this.layout.scale(i)
+    const box = this.editor ?? this.copy
+    const extra = box.scrollHeight - box.clientHeight
+    if (extra <= 1) return
+    const max = Math.min(570, (this.layout.height * 0.74) / this.layout.base)
+    if (i.height >= max) return
+    i.height = Math.min(max, Math.ceil(i.height + (extra + 4) / (scale * 0.76)))
+    this.render()
   }
   light() {
     const { x, y } = this.item
@@ -134,6 +167,7 @@ export class Piece {
   // above and to the left. This remains stable at any display scale.
   crop() {
     const i = this.item
+    this.source?.detail(i.zoom > 1 || this.el.classList.contains('cropping'))
     const instant = i.type === 'polaroid'
     const ratio = i.imageWidth / i.imageHeight || 1
     const windowRatio = (i.width * (instant ? 0.89 : 1)) / (i.height * (instant ? 0.745 : 1))
@@ -156,7 +190,7 @@ export class Piece {
     this.el.classList.toggle('selected', active)
     this.el.querySelectorAll('button').forEach((b) => (b.tabIndex = active ? 0 : -1))
   }
-  beginEdit(change: () => void, finish: () => void) {
+  beginEdit(change: () => void, finish: (e: FocusEvent) => void) {
     const i = this.item
     const field = (this.editor = document.createElement('textarea'))
     field.rows = 1
@@ -174,9 +208,11 @@ export class Piece {
     this.el.classList.add('writing')
     this.copy.replaceChildren(field)
     field.oninput = () => {
+      if (i.type === 'note' && i.runs) i.runs = adjustRuns(i.runs, i.text, field.value)
       i.text = i.type === 'polaroid' ? field.value.replace(/[\r\n]/g, ' ') : field.value
       if (field.value !== i.text) field.value = i.text
-      if (i.type !== 'polaroid' && field.scrollHeight > field.clientHeight + 1) {
+      if (i.type === 'note') this.fitNote()
+      if (i.type === 'text' && field.scrollHeight > field.clientHeight + 1) {
         const diff = (field.scrollHeight - field.clientHeight) / this.layout.scale(i)
         const max = Math.min(780, (this.layout.height * 0.86) / this.layout.base)
         if (i.height < max) i.height = Math.min(max, i.height + diff + 4)

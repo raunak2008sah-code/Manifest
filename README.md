@@ -9,6 +9,10 @@ The website and the downloaded file have separate boards. Return to the same add
 ## Working with the board
 
 - Press the small brass power button in the upper right. Use the plus on the left to add a **Photo**, **Polaroid**, **Note**, or **Text**.
+- Paste directly with **Ctrl+V** or **Cmd+V**. The first paste turns on the light. On touchscreens, hold an empty spot on the fabric and tap **Paste**. Your browser may ask for clipboard access. Inside an editor, paste inserts text at the cursor.
+- Pasted text becomes a note. Line breaks, indentation and basic bold, italic and underline marks are preserved when the clipboard supplies them. Double-click to edit or scroll long notes in their editor.
+- Select a note to choose its paper, ink, typeface, size, emphasis, alignment and line spacing. Pick a swatch, enter a hex code or choose the multicolored custom option. The board adjusts low-contrast ink for readability. The original handwriting is Caveat. Georgia uses the system font with a local serif fallback.
+- Pasted image data becomes a photograph. If a caption arrives with the image, it appears in the full-size preview. Double-click a photograph or select the eye icon to preview. Click an oversized image to view it at actual size. The board keeps the original image bytes provided by the browser and only uses temporary thumbnails for large photos.
 - Select a piece to bring it forward. Drag it into place. Drag the circular handle to rotate, or the diagonal handle to resize. The level icon straightens it.
 - Double-click or double-tap to edit writing. On an instant photo you can also select the caption area. Click away to finish, or press Escape to cancel.
 - Select a picture and choose the crop icon. Adjust the zoom, then drag the image within its frame. The checkmark accepts the crop. The two opposing arrows replace the original without moving the piece.
@@ -16,7 +20,7 @@ The website and the downloaded file have separate boards. Return to the same add
 
 ## Keyboard
 
-Tab focuses the light, add menu, pieces, handles and contextual controls. Enter or Space activates a control. On a piece, Enter edits its writing or opens photo cropping. Arrow keys move a piece. With a handle focused, they resize or rotate it. Hold Shift for larger steps. Use Ctrl+Enter or Command+Enter to finish writing. Escape cancels an unfinished interaction. Delete opens a confirmation.
+Tab focuses the light, add menu, pieces, handles and contextual controls. Enter or Space activates a control. On a piece, Enter edits its writing or opens the photo preview. Arrow keys move a piece. With a handle focused, they resize or rotate it. Hold Shift for larger steps. Use Ctrl+Enter or Command+Enter to finish writing. Escape closes a palette or preview, or cancels an unfinished interaction. Delete opens a confirmation.
 
 ## Where your board lives
 
@@ -52,8 +56,10 @@ The texture files are included in `public/`. The optional `tools/materials.py` s
 npm test
 npm run test:browser
 npm run test:checks
+npm run test:paste
+npm run test:notes
 ```
 
-The first command runs migration, transaction, conflict, media cleanup and motion tests. The latter two require Chrome and a running local site. They use disposable browser profiles. Set `BOARD_URL` to test a different address or an absolute file URL for the self-contained build. The browser journey covers upload, crop, replacement, captions, writing, transformations, persistence after a full restart, deletion and emulated phone touch. The additional checks exercise the press and release, audio, 125 items, keyboard cancellation, cross-tab updates, reduced motion, edge recovery and unsupported image cleanup.
+The first command tests storage, motion, clipboard parsing, sizing and ink contrast. The remaining commands run Chrome in disposable profiles. By default they use the local site. Set `BOARD_URL` to test another address or the absolute file URL of a self-contained build. Tests cover editing, image operations, restart, deletion, keyboard and emulated touch, 125 items, cross-tab updates and reduced motion. Clipboard tests dispatch browser paste events with controlled image and text payloads and simulate mobile clipboard permissions. Note tests check the palettes, fonts, alignment, spacing, formatting and saved appearance.
 
 The tests do not establish compatibility with every mobile browser or guarantee long-term retention by a particular browser.

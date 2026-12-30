@@ -1,8 +1,10 @@
 import { icon, type Icon } from './icons'
 import { clamp, rad, isPhoto } from './model'
 import { inks, type Piece } from './piece'
+import { noteTools, placePalette } from './note-tools'
 
 const labels = {
+  preview: 'Preview image',
   replace: 'Replace image',
   crop: 'Crop and reposition',
   edit: 'Edit writing',
@@ -21,9 +23,16 @@ export type Action = keyof typeof labels
 export type Mode = 'normal' | 'crop' | 'delete'
 export const tools = document.querySelector<HTMLElement>('#tools')!
 
-export function buildTools(p: Piece, mode: Mode, action: (a: Action) => void, zoom: () => void) {
+export function buildTools(
+  p: Piece,
+  mode: Mode,
+  action: (a: Action) => void,
+  zoom: () => void,
+  format: () => void,
+) {
   tools.replaceChildren()
   const i = p.item
+  tools.classList.toggle('note-tools', i.type === 'note' && mode === 'normal')
   function add(a: Action) {
     const button = document.createElement('button')
     button.dataset.action = a
@@ -57,9 +66,12 @@ export function buildTools(p: Piece, mode: Mode, action: (a: Action) => void, zo
     }
     tools.append(label, slider)
     add('done')
+  } else if (i.type === 'note') {
+    noteTools(tools, p, action, format)
   } else {
     if (i.type !== 'photo') add('edit')
     if (isPhoto(i)) {
+      add('preview')
       add('replace')
       add('crop')
     } else {
@@ -122,7 +134,18 @@ export function positionTools(p: Piece) {
   const extent = Math.abs(c) * halfH + Math.abs(s) * halfW
   let top = y + extent + 21
   if (top + h + 7 > height) top = y - extent - 21 - h
-  if (top < 6) top = y > height / 2 ? 6 : height - h - 6
+  if (top < 6) {
+    // On large notes prefer the open side over covering the writing.
+    const span = Math.abs(c) * halfW + Math.abs(s) * halfH
+    const side = x + span + 19 + w + 6 < width ? x + span + 19 : x - span - 19 - w
+    if (side >= 6) {
+      tools.style.left = side + 'px'
+      tools.style.top = clamp(y - h / 2, 6, height - h - 6) + 'px'
+      placePalette(tools)
+      return
+    }
+    top = y > height / 2 ? 6 : height - h - 6
+  }
   let left = clamp(x - w / 2, 6, width - w - 6)
   const switchBox = document.querySelector('#switch')!.getBoundingClientRect()
   const surface = p.el.parentElement!.getBoundingClientRect()
@@ -131,4 +154,5 @@ export function positionTools(p: Piece) {
   }
   tools.style.left = left + 'px'
   tools.style.top = top + 'px'
+  placePalette(tools)
 }
