@@ -34,3 +34,9 @@ if (html.includes('crossorigin') || html.includes('url(/') || html.includes('src
   throw Error('Unbundled application asset')
 html = html.replace('</head>', () => `<!--\n${licenses.replaceAll('--', '- -')}\n-->\n</head>`)
 writeFileSync('./dist/The Fabric Board.html', html)
+// Both the GitHub project URL and the offline file must work without a
+// server-side build step or origin-relative asset paths.
+if (/<(?:script|link)\b[^>]*\b(?:src|href)=["'](?!data:)/i.test(html))
+  throw Error('The Pages entry still references external assets')
+writeFileSync('./index.html', html)
+writeFileSync('./The Fabric Board.html', html)

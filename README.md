@@ -1,8 +1,10 @@
 # The Fabric Board
 
+[Open the live board](https://raunak2008sah-code.github.io/Manifest/). Press the small brass button in the upper right to switch on the light.
+
 [Download The Fabric Board.html](https://github.com/raunak2008sah-code/Manifest/raw/refs/heads/main/The%20Fabric%20Board.html) and open the saved file in Chrome. The fonts, cloth, paper, metal textures and scripts are embedded. No installer, network access or account is needed. The light starts off every time.
 
-The ready-to-use file is at the root of this repository. Use the same copy and browser profile to return to your board.
+The website and the downloaded file have separate boards. Return to the same address or file in the same browser profile to see your saved items.
 
 ## Working with the board
 
@@ -32,6 +34,8 @@ npm run dev
 ```
 
 Development runs at `http://127.0.0.1:4187/`. Stop it before running the production server on that port.
+
+Edit `src/index.html` and the files under `src/` during development. The build generates both `index.html` and `The Fabric Board.html` at the repository root. Commit those two files with source changes. GitHub Pages publishes the root of `main` directly, with all scripts, styles and assets embedded.
 
 ```sh
 npm run build

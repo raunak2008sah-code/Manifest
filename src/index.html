@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#07110e" />
+    <meta
+      name="description"
+      content="A quiet, private fabric pinboard. Photographs and writing stay in this browser."
+    />
+    <link rel="icon" href="/pin.svg" type="image/svg+xml" />
+    <title>The Fabric Board</title>
+  </head>
+  <body>
+    <main id="room" aria-label="The Fabric Board">
+      <div id="frame">
+        <div id="surface">
+          <div id="pieces" role="group" aria-label="Board objects" inert></div>
+          <div id="add-zone" inert>
+            <button
+              id="add"
+              aria-label="Add to board"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="menu"
+            >
+              <span></span>
+            </button>
+            <div id="menu" role="group" aria-label="Add to board" hidden></div>
+          </div>
+          <div id="shade"></div>
+          <div class="glow"></div>
+          <button
+            type="button"
+            id="switch"
+            role="switch"
+            aria-label="Board light"
+            aria-checked="false"
+            title="Turn on the light"
+          >
+            <span class="barrel" aria-hidden="true">
+              <span class="seat"></span>
+              <span class="plunger">
+                <svg viewBox="0 0 24 24"><path d="M12 2.9v8.5m-5.2-5a8.2 8.2 0 1 0 10.4 0" /></svg>
+              </span>
+            </span>
+          </button>
+          <div id="tools" role="group" aria-label="Object controls" hidden></div>
+          <div id="alert" role="alert" hidden></div>
+        </div>
+      </div>
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif"
+        hidden
+        id="files"
+      />
+    </main>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
