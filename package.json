@@ -1,0 +1,24 @@
+{
+  "name": "the-fabric-board",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --strictPort --port 4187",
+    "build": "tsc --noEmit && vite build && node bundle.mjs",
+    "start": "node serve.mjs",
+    "test": "node --import tsx --test tests/storage.mjs tests/physics.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:checks": "node tests/checks.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/caveat": "^5.2.0",
+    "@fontsource/dm-sans": "^5.2.0",
+    "@fontsource/eb-garamond": "^5.2.0",
+    "fake-indexeddb": "^6.2.0",
+    "playwright": "^1.56.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0"
+  }
+}

@@ -1,0 +1,340 @@
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  touch-action: none;
+  cursor: grab;
+  --cast: 0 1px 0.8px #060b09ad, 0 2px 3px #080f0a68, var(--shade-dir) 6px 9px #04080587;
+  --edge-shadow: 0 1px 0 #9e9280;
+  border-radius: 1px;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--edge-shadow), var(--cast);
+  transition: box-shadow 0.23s var(--ease);
+}
+.piece:focus-visible {
+  outline-offset: 5px;
+}
+.piece.selected:not(.lifted, .writing, .cropping) {
+  outline: 1px solid #fff2c0a1;
+  outline-offset: 5px;
+}
+.piece.lifted,
+.piece.adjusting {
+  cursor: grabbing;
+  will-change: transform;
+}
+.piece.settling {
+  will-change: transform;
+}
+.piece.lifted .face {
+  box-shadow:
+    var(--edge-shadow),
+    0 3px 4px #0306004a,
+    calc(var(--shade-dir) * 2) 15px 16px #070b076b,
+    2px 21px 27px #0b0d0833;
+}
+.piece.cropping {
+  cursor: move;
+}
+.piece .resize,
+.piece .rotate {
+  position: absolute;
+  display: none;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  color: #ffe9bc;
+  touch-action: none;
+  z-index: 1;
+}
+.piece.selected:not(.lifted, .writing, .cropping) button {
+  display: grid;
+}
+.piece.moving:not(.adjusting) button {
+  visibility: hidden;
+}
+.piece button::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #22251f;
+  border: 1px solid #d3b985;
+  box-shadow: 0 2px 4px #0008;
+}
+.piece button:hover::before {
+  background: #464335;
+}
+.piece button svg {
+  width: 14px;
+  height: 14px;
+  position: relative;
+  pointer-events: none;
+}
+.piece .rotate {
+  top: -22px;
+  right: -22px;
+  cursor: grab;
+}
+.piece .resize {
+  bottom: -22px;
+  right: -22px;
+  cursor: nwse-resize;
+}
+.piece.adjusting button {
+  cursor: grabbing;
+}
+.piece .rotate.flip-y {
+  top: auto;
+  bottom: -22px;
+}
+.piece .resize.flip-y {
+  bottom: auto;
+  top: -22px;
+}
+.piece button.flip-x {
+  right: auto;
+  left: -22px;
+}
+.piece button.flip-x.resize,
+.piece .flip-y.resize {
+  cursor: nesw-resize;
+}
+.piece button.flip-y.flip-x.resize {
+  cursor: nwse-resize;
+}
+.piece button.flip-y.resize svg,
+.piece button.flip-x.resize svg {
+  transform: scaleY(-1);
+}
+.piece button.flip-y.flip-x.resize svg {
+  transform: none;
+}
+.pin {
+  position: absolute;
+  top: calc(var(--pin) * 0.95);
+  transform: translate(-50%, -50%);
+  width: var(--pin);
+  height: var(--pin);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 32% 18%,
+    #fffbe8 0 5%,
+    #ffe6a1 12%,
+    #deba71 25%,
+    #b38040 49%,
+    #593319 76%,
+    #a37743 90%
+  );
+  box-shadow:
+    inset 0 0.65px 1px #ffedbd,
+    inset 0 -1px 1px #5a331566,
+    0 1px 1px #2f170d,
+    1px 3px 3px #260e006e,
+    1.8px 6px 5px #23110245;
+}
+.pin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--patina) center/130px;
+  mix-blend-mode: soft-light;
+  opacity: 0.58;
+}
+[data-type='note'] {
+  --edge-shadow: 0 1px 0 #bdab87;
+  --cast: 0 1px 2px #16160f59, 1px 4px 5px #060b086b, var(--shade-dir) 9px 11px #03050048;
+}
+[data-type='note']::before,
+[data-type='polaroid']::before {
+  content: '';
+  position: absolute;
+  left: 3%;
+  bottom: 0.35%;
+  width: 94%;
+  height: 20%;
+  transform: rotate(-1.45deg);
+  box-shadow: 0 5px 8px #0007;
+  transition: opacity 0.16s;
+}
+[data-type='note'].lifted::before,
+[data-type='polaroid'].lifted::before {
+  opacity: 0;
+}
+[data-type='note'] .face,
+[data-type='polaroid'] .face {
+  background: linear-gradient(109deg, #f3e8cc, #f9f0d9 42%, #efe2c1 92%, #f7ebd3);
+  color: #342f26;
+  filter: brightness(var(--light));
+  border-radius: 1px 2px 1.1% 0.65%;
+}
+[data-type='note'] .face::before,
+[data-type='polaroid'] .face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--pulp) center/336px;
+  opacity: 0.1;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+[data-type='note'] .face::after,
+[data-type='polaroid'] .face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px #ffffff99,
+    inset -1px 0 #b4a48938;
+  background: linear-gradient(172deg, transparent 79%, #9066420a 90%, #fff7da35 96%, #966a3b0a);
+}
+[data-type='polaroid'] {
+  --edge-shadow: 0 1px 0 #bdb4a3, 0 1.7px 0 #817665;
+}
+[data-type='polaroid'] .face {
+  background: linear-gradient(156deg, #fcfbf5 37%, #f5f1e8 75%, #ece7db);
+}
+.film {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+}
+[data-type='polaroid'] .film {
+  inset: 4.6% 5.5% auto;
+  height: 74.5%;
+  background: #dad5cb;
+  border-radius: 1px;
+}
+.film img {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.film::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(152deg, #fffbe012, transparent 46%, #06100408 89%, #fff9d70d);
+  box-shadow:
+    inset 0 1px #fff3,
+    inset 1px 0 #fff1;
+}
+.film.missing::before {
+  content: 'Image unavailable';
+  position: absolute;
+  inset: 0;
+  background: #e6ddcd;
+  color: #393328;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+}
+.film.missing img {
+  display: none;
+}
+[data-type='polaroid'] .film::after {
+  box-shadow:
+    inset 0 1px 1px #23170975,
+    inset 0 0 2px #1f12072b;
+}
+.copy {
+  position: absolute;
+  overflow: hidden;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  cursor: inherit;
+  font-weight: 500;
+}
+[data-type='note'] .copy {
+  inset: 16% 9% 8%;
+  line-height: 1.17;
+}
+[data-type='polaroid'] .copy {
+  left: 5%;
+  right: 5%;
+  bottom: 10.1%;
+  transform: translateY(50%);
+  height: 1.35em;
+  line-height: 1.35;
+  white-space: pre;
+}
+[data-type='text'] .face,
+[data-type='text'].lifted .face {
+  box-shadow: none;
+}
+[data-type='text'] .copy {
+  inset: 4px;
+  font-weight: 400;
+  line-height: 1.14;
+  text-shadow:
+    0 1px 1px #1c1c1499,
+    0 2px 5px #0c180f61;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+[data-type='text'].writing .copy {
+  display: block;
+  outline: 1px dashed #f9e5b67d;
+  outline-offset: 4px;
+}
+.copy textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-shadow: inherit;
+  line-height: inherit;
+  cursor: text;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: pan-y;
+  overflow-wrap: anywhere;
+  caret-color: currentColor;
+}
+.copy textarea::placeholder {
+  color: #6c6051;
+}
+[data-type='polaroid'] textarea {
+  white-space: pre;
+  overflow: hidden;
+}
+@media (pointer: coarse) {
+  .piece button::before {
+    inset: 4px;
+  }
+  .piece .resize,
+  .piece .rotate {
+    width: 40px;
+    height: 40px;
+    right: -25px;
+  }
+  .piece .resize {
+    bottom: -25px;
+  }
+  .piece .rotate {
+    top: -25px;
+  }
+}

@@ -1,0 +1,36 @@
+// Produce the static build and a self-contained offline edition from the same assets.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { extname } from 'node:path'
+const read = (path) => readFileSync(new URL(path, import.meta.url))
+const dist = (path) => read('./dist/' + path.replace(/^\//, ''))
+const mime = {
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+}
+const uri = (path) => 'data:' + mime[extname(path)] + ';base64,' + dist(path).toString('base64')
+const licenses = ['dm-sans', 'caveat', 'eb-garamond']
+  .map((name) => read('./node_modules/@fontsource/' + name + '/LICENSE').toString())
+  .join('\n\n')
+writeFileSync('./dist/font-licenses.txt', licenses)
+let html = dist('index.html').toString()
+html = html
+  .replace('href="/pin.svg"', () => `href="${uri('pin.svg')}"`)
+  .replace(
+    /<script type="module" crossorigin src="([^"]+)"><\/script>/,
+    (_, file) =>
+      `<script type="module">${dist(file)
+        .toString()
+        .replace(/<\/script/gi, '<\\/script')}</script>`,
+  )
+  .replace(/<link rel="stylesheet" crossorigin href="([^"]+)">/, (_, file) => {
+    const css = dist(file)
+      .toString()
+      .replace(/url\(["']?(\/[^)"']+)["']?\)/g, (_, path) => `url("${uri(path)}")`)
+    return `<style>${css}</style>`
+  })
+if (html.includes('crossorigin') || html.includes('url(/') || html.includes('src="/assets/'))
+  throw Error('Unbundled application asset')
+html = html.replace('</head>', () => `<!--\n${licenses.replaceAll('--', '- -')}\n-->\n</head>`)
+writeFileSync('./dist/The Fabric Board.html', html)
